@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Pro 3D - SYNTRA LAB</title>
+    <style>
+        :root {
+            --bg-dark: #090a0d;
+            --calc-body: #12141c;
+            --display-bg: #07080b;
+            --input-bg: #1c1f2b;
+            --btn-bg: #25293a;
+            --btn-active: #32384d;
+            --accent-cyan: #00e5ff;
+            --accent-green: #00ff88;
+            --accent-orange: #ffb74d;
+            --text-main: #ffffff;
+            --text-dim: #8e95a5;
+            --border-color: #272c3d;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-frame {
+            background-color: var(--calc-body);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 229, 255, 0.15);
+        }
+
+        .header-brand {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* DISPLAY SCREEN */
+        .digital-screen {
+            background-color: var(--display-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 18px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.9);
+        }
+
+        .screen-breakdown {
+            font-size: 11px;
+            color: var(--text-dim);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .screen-breakdown span:last-child {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .screen-main {
+            border-top: 1px dashed var(--border-color);
+            margin-top: 10px;
+            padding-top: 10px;
+            text-align: right;
+        }
+
+        .main-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            margin-bottom: 2px;
+        }
+
+        .main-amount {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--accent-green);
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+        }
+
+        .min-alert {
+            font-size: 10px;
+            color: var(--accent-orange);
+            text-align: right;
+            margin-top: 2px;
+            display: none;
+        }
+
+        /* SECTION TAGS */
+        .section-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.8px;
+        }
+
+        /* TOGGLES */
+        .toggle-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px 6px;
+            background-color: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-dim);
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background-color: rgba(0, 229, 255, 0.18);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* INPUTS */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-box label {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .input-box input, .input-box select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            width: 100%;
+            outline: none;
+            text-align: center;
+        }
+
+        .input-box input:focus, .input-box select:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .quick-add {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .btn-small {
+            flex: 1;
+            background: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-dim);
+            padding: 6px 0;
+            font-size: 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-small:active {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        /* ADVANCED ACCORDION */
+        .advanced-toggle {
+            font-size: 11px;
+            color: var(--accent-cyan);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .advanced-panel {
+            display: none;
+            background: #0f1118;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        /* BUTTONS */
+        .btn-action-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-clear {
+            background-color: rgba(255, 82, 82, 0.18);
+            border: 1px solid #ff5252;
+            color: #ff5252;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-calc {
+            background: linear-gradient(135deg, #00e5ff, #00b0ff);
+            color: #000;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.35);
+        }
+
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <div class="header-brand">⚙️ SYNTRA LAB PRO</div>
+
+    <!-- PANTALLA DIGITAL DE COSTOS -->
+    <div class="digital-screen">
+        <div class="screen-breakdown">
+            <span>🧵 Filamento + Mermas:</span>
+            <span id="txtMat">$0.00 USD</span>
+        </div>
+        <div class="screen-breakdown">
+            <span>⚡ Energía + Repuestos + Deprec.:</span>
+            <span id="txtMac">$0.00 USD</span>
+        </div>
+        <div class="screen-breakdown">
+            <span>📦 Insumos / Herrajes Extra:</span>
+            <span id="txtExtra">$0.00 USD</span>
+        </div>
+        <div class="screen-breakdown">
+            <span>✏️ Servicio CAD / Diseño:</span>
+            <span id="txtCad">$0.00 USD</span>
+        </div>
+        <div class="screen-breakdown">
+            <span>📈 Ganancia Estimada:</span>
+            <span id="txtProfit">$0.00 USD</span>
+        </div>
+
+        <div class="screen-main">
+            <div class="main-label">PRECIO SUGERIDO AL CLIENTE</div>
+            <div class="main-amount" id="txtTotal">$0.00</div>
+            <div class="min-alert" id="minNotice">⚠️ Ajustado a Mínimo ($6.00 USD)</div>
+        </div>
+    </div>
+
+    <!-- SELECCIÓN DE IMPRESORA -->
+    <div class="section-tag">🖨️ Impresora Asignada</div>
+    <div class="toggle-group">
+        <div class="toggle-btn" id="btnA1" onclick="selectMachine('A1')">A1 Mini<br>($350 / 5k h)</div>
+        <div class="toggle-btn active" id="btnA2" onclick="selectMachine('A2L')">A2L 320mm<br>($750 / 6k h)</div>
+    </div>
+
+    <!-- TIPO DE PEDIDO / MARGEN DE GANANCIA -->
+    <div class="section-tag">📈 TIPO DE PEDIDO / MARGEN</div>
+    <div class="toggle-group">
+        <div class="toggle-btn" id="btnWholesale" onclick="selectMargin(0.35, 'btnWholesale')">🏭 Mayor<br>(35%)</div>
+        <div class="toggle-btn active" id="btnRetail" onclick="selectMargin(0.50, 'btnRetail')">🛍️ Detal<br>(50%)</div>
+        <div class="toggle-btn" id="btnCustom" onclick="selectMargin(0.65, 'btnCustom')">👑 Express<br>(65%)</div>
+    </div>
+
+    <!-- FILAMENTO, PESO Y MERMAS -->
+    <div class="section-tag">🧵 Filamento & Mermas</div>
+    <div class="input-grid">
+        <div class="input-box">
+            <label for="spoolPrice">Carrete ($/kg BCV)</label>
+            <input type="number" id="spoolPrice" value="22.00" step="0.5" oninput="calculate()">
+        </div>
+        <div class="input-box">
+            <label for="weight">Peso (Gramos)</label>
+            <input type="number" id="weight" value="110" step="1" oninput="calculate()">
+            <div class="quick-add">
+                <button class="btn-small" onclick="addVal('weight', 10)">+10g</button>
+                <button class="btn-small" onclick="addVal('weight', 50)">+50g</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIEMPO DE IMPRESIÓN & INSUMOS EXTRAS -->
+    <div class="section-tag">⏱️ Tiempo & Insumos Extra</div>
+    <div class="input-grid">
+        <div class="input-box">
+            <label for="hours">Horas Impresión</label>
+            <input type="number" id="hours" value="2" min="0" oninput="calculate()">
+            <div class="quick-add">
+                <button class="btn-small" onclick="addVal('hours', 1)">+1h</button>
+            </div>
+        </div>
+        <div class="input-box">
+            <label for="minutes">Minutos</label>
+            <input type="number" id="minutes" value="30" min="0" max="59" oninput="calculate()">
+            <div class="quick-add">
+                <button class="btn-small" onclick="addVal('minutes', 15)">+15m</button>
+            </div>
+        </div>
+        <div class="input-box full-width" style="grid-column: span 2;">
+            <label for="extraCosts">Insumos Extra / Herrajes / Llaveros ($)</label>
+            <input type="number" id="extraCosts" value="0.00" step="0.1" placeholder="Ej. Aros, imanes, empacado" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- SERVICIO CAD -->
+    <div class="section-tag">📐 Servicio CAD / Diseño</div>
+    <div class="input-grid">
+        <div class="input-box">
+            <label for="cadHours">Horas CAD</label>
+            <input type="number" id="cadHours" value="0" step="0.5" min="0" oninput="calculate()">
+        </div>
+        <div class="input-box">
+            <label for="cadRate">Tarifa CAD ($/h)</label>
+            <input type="number" id="cadRate" value="12.00" step="1" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- CONFIGURACIÓN AVANZADA DE PARÁMETROS OCULTOS -->
+    <button class="advanced-toggle" onclick="toggleAdvanced()">⚙️ Configuración Avanzada de Costos ⚙️</button>
+    <div class="advanced-panel" id="advPanel">
+        <div class="input-grid">
+            <div class="input-box">
+                <label for="wasteMargin">Margen Error / Mermas (%)</label>
+                <input type="number" id="wasteMargin" value="15" step="1" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="spareCost">Repuestos ($/hora)</label>
+                <input type="number" id="spareCost" value="0.20" step="0.05" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="kwhRate">Luz kWh ($)</label>
+                <input type="number" id="kwhRate" value="0.05" step="0.01" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="powerWatts">Consumo Máquina (W)</label>
+                <input type="number" id="powerWatts" value="120" step="10" oninput="calculate()">
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTONES PRINCIPALES -->
+    <div class="btn-action-row">
+        <button class="btn-clear" onclick="clearAll()">🧹 Borrar</button>
+        <button class="btn-calc" onclick="calculate()">💵 CALCULAR COTIZACIÓN</button>
+    </div>
+</div>
+
+<script>
+let activeMachine = 'A2L';
+let selectedMarginPercent = 0.50; // 50% Detal
+
+function selectMachine(type) {
+    activeMachine = type;
+    document.getElementById('btnA1').classList.remove('active');
+    document.getElementById('btnA2').classList.remove('active');
+    if (type === 'A1') {
+        document.getElementById('btnA1').classList.add('active');
+        document.getElementById('powerWatts').value = 80;
+    } else {
+        document.getElementById('btnA2').classList.add('active');
+        document.getElementById('powerWatts').value = 150;
+    }
+    calculate();
+}
+
+function selectMargin(margin, btnId) {
+    selectedMarginPercent = margin;
+    document.getElementById('btnWholesale').classList.remove('active');
+    document.getElementById('btnRetail').classList.remove('active');
+    document.getElementById('btnCustom').classList.remove('active');
+    document.getElementById(btnId).classList.add('active');
+    calculate();
+}
+
+function toggleAdvanced() {
+    const p = document.getElementById('advPanel');
+    p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+function addVal(id, val) {
+    let el = document.getElementById(id);
+    let cur = parseFloat(el.value) || 0;
+    el.value = cur + val;
+    calculate();
+}
+
+function clearAll() {
+    document.getElementById('weight').value = 0;
+    document.getElementById('hours').value = 0;
+    document.getElementById('minutes').value = 0;
+    document.getElementById('extraCosts').value = 0;
+    document.getElementById('cadHours').value = 0;
+    calculate();
+}
+
+function calculate() {
+    // Inputs
+    const spoolPrice = parseFloat(document.getElementById('spoolPrice').value) || 0;
+    const weight = parseFloat(document.getElementById('weight').value) || 0;
+    const hours = parseFloat(document.getElementById('hours').value) || 0;
+    const minutes = parseFloat(document.getElementById('minutes').value) || 0;
+    const extraCosts = parseFloat(document.getElementById('extraCosts').value) || 0;
+    const cadHours = parseFloat(document.getElementById('cadHours').value) || 0;
+    const cadRate = parseFloat(document.getElementById('cadRate').value) || 0;
+
+    // Advanced parameters
+    const wasteMargin = (parseFloat(document.getElementById('wasteMargin').value) || 15) / 100;
+    const spareCostPerHour = parseFloat(document.getElementById('spareCost').value) || 0.20;
+    const kwhRate = parseFloat(document.getElementById('kwhRate').value) || 0.05;
+    const powerWatts = parseFloat(document.getElementById('powerWatts').value) || 120;
+
+    // 1. Material Cost with waste/error buffer
+    const baseCostPerGram = spoolPrice / 1000;
+    const materialCost = weight * baseCostPerGram * (1 + wasteMargin);
+
+    // 2. Machine Depreciation per hour
+    // A1 Mini = $350 / 5000h = $0.07/h | A2L = $750 / 6000h = $0.125/h
+    const depreciationPerHour = (activeMachine === 'A1') ? (350 / 5000) : (750 / 6000);
+
+    // 3. Electricity Cost per hour
+    const kwhConsum = powerWatts / 1000;
+    const electricityCostPerHour = kwhConsum * kwhRate;
+
+    // 4. Machine Total Direct Operating Cost (Depreciation + Spares + Power)
+    const printTimeHours = hours + (minutes / 60);
+    const directMachineCostPerHour = depreciationPerHour + spareCostPerHour + electricityCostPerHour;
+    const directMachineTotal = printTimeHours * directMachineCostPerHour;
+
+    // 5. Fixed Overhead Absorption Share ($500 rent + $250 labor / 900 farm capacity hours = ~$0.83/h)
+    const overheadPerHour = 0.83;
+    const overheadTotal = printTimeHours * overheadPerHour;
+
+    // 6. Total Base Cost (Cost de Produccin Real)
+    const baseProductionCost = materialCost + directMachineTotal + overheadTotal + extraCosts;
+
+    // 7. CAD Design Service
+    const cadTotal = cadHours * cadRate;
+
+    // 8. Profit Margin & Suggested Price
+    // Price = BaseCost / (1 - MarginPercent) + CAD
+    const calculatedPrice = (baseProductionCost / (1 - selectedMarginPercent)) + cadTotal;
+    const profitAmount = calculatedPrice - baseProductionCost;
+
+    // 9. Minimum Job Fee Check ($6.00 USD)
+    let isMinApplied = false;
+    let finalPrice = calculatedPrice;
+
+    if (finalPrice < 6.00 && (weight > 0 || printTimeHours > 0)) {
+        finalPrice = 6.00;
+        isMinApplied = true;
+    }
+
+    // Display updates
+    document.getElementById('txtMat').innerText = '$' + materialCost.toFixed(2) + ' USD';
+    document.getElementById('txtMac').innerText = '$' + (directMachineTotal + overheadTotal).toFixed(2) + ' USD';
+    document.getElementById('txtExtra').innerText = '$' + extraCosts.toFixed(2) + ' USD';
+    document.getElementById('txtCad').innerText = '$' + cadTotal.toFixed(2) + ' USD';
+    document.getElementById('txtProfit').innerText = '$' + profitAmount.toFixed(2) + ' USD (' + Math.round(selectedMarginPercent*100) + '%)';
+    document.getElementById('txtTotal').innerText = '$' + finalPrice.toFixed(2);
+
+    document.getElementById('minNotice').style.display = isMinApplied ? 'block' : 'none';
+}
+
+calculate();
+</script>
+
+</body>
+</html>
