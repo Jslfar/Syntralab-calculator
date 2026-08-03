@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Calculadora Pro 3D - SYNTRA LAB</title>
+    <title>Calculadora Enterprise 3D - SYNTRA LAB</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEi0lEQVR4nO3d7XEbNxSG0VUmFdB1uP9CVIfUgvMnGDMOKS33CxcvzvntGS8vnsEAlES+3W63XwuE+Kv3A8CRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQF/h8/+j9CNN480ey53kU8u3njw5PMg9Bn+C7HVnU5xH0wV45Xgj7eII+yJ5zsrCPI+idjrzwCXs/QW+0NuQW6av/nm0EvcGeOIV9LkG/4MgYhX0OQa9wZnzCPpagv3BVbKI+jqCf6BGZsPcT9B8qRFXhGUYl6H9VjKjiM1U3fdDVo6n+fNVMHfRIsYz0rD1NGfTIcYz87FeYKuikGJJey5GmCDp18VNf1x7RQc/yu8nC/i026BkXecbX/Ke4oC3q3DOICXrmRXxk1nkMH/SsC7fWbPMZOujZFmuPWWY1ZNCzLM4Z0mc3VNDpi3GV5DkOEXTyAvSUONfyQScOvZqkGZcNOmnIo0iYebmgE4Y6stHnXybo0QeZZtT1KBH0qMObwWhr0zXo0YY1s1HWqkvQowyH/xph3UoGLeTaKodd7jtWxFzf7eePsutUKuiqQ+KximGXChr2EjRR/u79AKOr9h2E1Y4AV7ND71AtZuzQmwi5Ljs0UQT9IrtzbYImiqCJIugXOG7UJ2iiCJoo3oc+wew/revJDk0UQa/kQjgGQRNF0Adzfu5L0EQRNFEEvYIL4TgETRRBH8iFsD9BE0XQRBH0N1wIxyJoogj6IC6ENQiaKIImiqC/8MqF0OWxBn+xcqBnUTtfX0fQFxD6dQTdkdCPJ+iChL6dS+EXqgX0+f7h8vkNQRNF0N+o+MU4dunnBD0oUT/mUrjSs11aWLUIeieh1yLokwi9D0FfTOjnEnQR96GLezvvchBF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0ETx66OLX9dMYocmiqCJImiiCJoogiaKoAdV7ePJqhD0gMT8nKDZpdp7+KV+sNKGYwd6rNJcqoXclAq6uTrsSqFUVzXk5u12u/3q9Z+vHY7g+nsl5J7r1fUMvfaFV98V0o0S87J03qHv2a3rGSnkpkzQjbD7GzHkplzQjbD7GH3uZYNelvGHO5KRd+V7pYNuhH2elJCbIYJuhH2ctJCboYJuhL1PaszLMmjQyyLqLZJDboYNuhH292YIuRk+6EbYj802l5igm9kW8JmZduV7cUEvy9xRzxpyExl0M1PYs4fcRAfdpIct5t+mCLpJC1vI/zdV0MuSEbWQn5su6GbUsEd97qtMG3QzSiB25XWmD7qpGraQXyPoO5WiFvI2gn6gd9hi3k7QX7g6bCHvJ+gVzg5byMcR9EpnRd37eJNG0C86KkC78jkEvdHWsIV8LkHvdMbHlAl5O58PvdPR8Yl5Hzv0gfbs1kI+hqBP4Jzcj6BP9FXYQj6HM/SJnkUr5vPYoS/y+f4h5AsImiiOHEQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0Uf4BOEQpn+hDpq0AAAAASUVORK5CYII=">
+    <link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEi0lEQVR4nO3d7XEbNxSG0VUmFdB1uP9CVIfUgvMnGDMOKS33CxcvzvntGS8vnsEAlES+3W63XwuE+Kv3A8CRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQF/h8/+j9CNN480ey53kU8u3njw5PMg9Bn+C7HVnU5xH0wV45Xgj7eII+yJ5zsrCPI+idjrzwCXs/QW+0NuQW6av/nm0EvcGeOIV9LkG/4MgYhX0OQa9wZnzCPpagv3BVbKI+jqCf6BGZsPcT9B8qRFXhGUYl6H9VjKjiM1U3fdDVo6n+fNVMHfRIsYz0rD1NGfTIcYz87FeYKuikGJJey5GmCDp18VNf1x7RQc/yu8nC/i026BkXecbX/Ke4oC3q3DOICXrmRXxk1nkMH/SsC7fWbPMZOujZFmuPWWY1ZNCzLM4Z0mc3VNDpi3GV5DkOEXTyAvSUONfyQScOvZqkGZcNOmnIo0iYebmgE4Y6stHnXybo0QeZZtT1KBH0qMObwWhr0zXo0YY1s1HWqkvQowyH/xph3UoGLeTaKodd7jtWxFzf7eePsutUKuiqQ+KximGXChr2EjRR/u79AKOr9h2E1Y4AV7ND71AtZuzQmwi5Ljs0UQT9IrtzbYImiqCJIugXOG7UJ2iiCJoo3oc+wew/revJDk0UQa/kQjgGQRNF0Adzfu5L0EQRNFEEvYIL4TgETRRBH8iFsD9BE0XQRBH0N1wIxyJoogj6IC6ENQiaKIImiqC/8MqF0OWxBn+xcqBnUTtfX0fQFxD6dQTdkdCPJ+iChL6dS+EXqgX0+f7h8vkNQRNF0N+o+MU4dunnBD0oUT/mUrjSs11aWLUIeieh1yLokwi9D0FfTOjnEnQR96GLezvvchBF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0ETx66OLX9dMYocmiqCJImiiCJoogiaKoAdV7ePJqhD0gMT8nKDZpdp7+KV+sNKGYwd6rNJcqoXclAq6uTrsSqFUVzXk5u12u/3q9Z+vHY7g+nsl5J7r1fUMvfaFV98V0o0S87J03qHv2a3rGSnkpkzQjbD7GzHkplzQjbD7GH3uZYNelvGHO5KRd+V7pYNuhH2elJCbIYJuhH2ctJCboYJuhL1PaszLMmjQyyLqLZJDboYNuhH292YIuRk+6EbYj802l5igm9kW8JmZduV7cUEvy9xRzxpyExl0M1PYs4fcRAfdpIct5t+mCLpJC1vI/zdV0MuSEbWQn5su6GbUsEd97qtMG3QzSiB25XWmD7qpGraQXyPoO5WiFvI2gn6gd9hi3k7QX7g6bCHvJ+gVzg5byMcR9EpnRd37eJNG0C86KkC78jkEvdHWsIV8LkHvdMbHlAl5O58PvdPR8Yl5Hzv0gfbs1kI+hqBP4Jzcj6BP9FXYQj6HM/SJnkUr5vPYoS/y+f4h5AsImiiOHEQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0Uf4BOEQpn+hDpq0AAAAASUVORK5CYII=">
     <style>
         :root {
             --bg-dark: #090a0d;
@@ -272,9 +274,9 @@
 <body>
 
 <div class="phone-frame">
-    <div class="header-brand">⚙️ SYNTRA LAB PRO</div>
+    <div class="header-brand">⚙️ SYNTRA LAB ENTERPRISE</div>
 
-    <!-- PANTALLA DIGITAL DE COSTOS -->
+    <!-- PANTALLA DIGITAL DE COSTOS Y MARGEN -->
     <div class="digital-screen">
         <div class="screen-breakdown">
             <span>🧵 Filamento + Mermas:</span>
@@ -285,6 +287,10 @@
             <span id="txtMac">$0.00 USD</span>
         </div>
         <div class="screen-breakdown">
+            <span>🏢 Fijos (Alquiler+Nómina+Ads):</span>
+            <span id="txtFixed">$0.00 USD</span>
+        </div>
+        <div class="screen-breakdown">
             <span>📦 Insumos / Herrajes Extra:</span>
             <span id="txtExtra">$0.00 USD</span>
         </div>
@@ -293,7 +299,7 @@
             <span id="txtCad">$0.00 USD</span>
         </div>
         <div class="screen-breakdown">
-            <span>📈 Ganancia Estimada:</span>
+            <span>📈 Ganancia Neta Empresa:</span>
             <span id="txtProfit">$0.00 USD</span>
         </div>
 
@@ -307,16 +313,16 @@
     <!-- SELECCIÓN DE IMPRESORA -->
     <div class="section-tag">🖨️ Impresora Asignada</div>
     <div class="toggle-group">
-        <div class="toggle-btn" id="btnA1" onclick="selectMachine('A1')">A1 Mini<br>($350 / 5k h)</div>
-        <div class="toggle-btn active" id="btnA2" onclick="selectMachine('A2L')">A2L 320mm<br>($750 / 6k h)</div>
+        <div class="toggle-btn" id="btnA1" onclick="selectMachine('A1')">A1 Mini<br>($2.50 / h)</div>
+        <div class="toggle-btn active" id="btnA2" onclick="selectMachine('A2L')">A2L 320mm<br>($3.50 / h)</div>
     </div>
 
     <!-- TIPO DE PEDIDO / MARGEN DE GANANCIA -->
     <div class="section-tag">📈 TIPO DE PEDIDO / MARGEN</div>
     <div class="toggle-group">
         <div class="toggle-btn" id="btnWholesale" onclick="selectMargin(0.35, 'btnWholesale')">🏭 Mayor<br>(35%)</div>
-        <div class="toggle-btn active" id="btnRetail" onclick="selectMargin(0.50, 'btnRetail')">🛍️ Detal<br>(50%)</div>
-        <div class="toggle-btn" id="btnCustom" onclick="selectMargin(0.65, 'btnCustom')">👑 Express<br>(65%)</div>
+        <div class="toggle-btn active" id="btnRetail" onclick="selectMargin(0.60, 'btnRetail')">🛍️ Detal<br>(60%)</div>
+        <div class="toggle-btn" id="btnCustom" onclick="selectMargin(0.75, 'btnCustom')">👑 VIP/Express<br>(75%)</div>
     </div>
 
     <!-- FILAMENTO, PESO Y MERMAS -->
@@ -354,7 +360,7 @@
             </div>
         </div>
         <div class="input-box full-width" style="grid-column: span 2;">
-            <label for="extraCosts">Insumos Extra / Herrajes / Llaveros ($)</label>
+            <label for="extraCosts">Insumos Extra / Llaveros / Empaque ($)</label>
             <input type="number" id="extraCosts" value="0.00" step="0.1" placeholder="Ej. Aros, imanes, empacado" oninput="calculate()">
         </div>
     </div>
@@ -372,25 +378,33 @@
         </div>
     </div>
 
-    <!-- CONFIGURACIÓN AVANZADA DE PARÁMETROS OCULTOS -->
-    <button class="advanced-toggle" onclick="toggleAdvanced()">⚙️ Configuración Avanzada de Costos ⚙️</button>
+    <!-- CONFIGURACIÓN AVANZADA DE COSTOS EMPRESARIALES FIJOS Y OPERATIVOS -->
+    <button class="advanced-toggle" onclick="toggleAdvanced()">🏢 Estructura Empresarial de Fijos & Luz 🏢</button>
     <div class="advanced-panel" id="advPanel">
         <div class="input-grid">
             <div class="input-box">
-                <label for="wasteMargin">Margen Error / Mermas (%)</label>
+                <label for="rentCost">Alquiler Espacio ($)</label>
+                <input type="number" id="rentCost" value="500.00" step="10" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="payrollCost">Sueldo Empleado ($)</label>
+                <input type="number" id="payrollCost" value="300.00" step="10" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="adsCost">Marketing & Ads ($)</label>
+                <input type="number" id="adsCost" value="150.00" step="10" oninput="calculate()">
+            </div>
+            <div class="input-box">
+                <label for="wasteMargin">Margen Error (%)</label>
                 <input type="number" id="wasteMargin" value="15" step="1" oninput="calculate()">
             </div>
             <div class="input-box">
-                <label for="spareCost">Repuestos ($/hora)</label>
+                <label for="spareCost">Repuestos ($/h)</label>
                 <input type="number" id="spareCost" value="0.20" step="0.05" oninput="calculate()">
             </div>
             <div class="input-box">
                 <label for="kwhRate">Luz kWh ($)</label>
                 <input type="number" id="kwhRate" value="0.05" step="0.01" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="powerWatts">Consumo Máquina (W)</label>
-                <input type="number" id="powerWatts" value="120" step="10" oninput="calculate()">
             </div>
         </div>
     </div>
@@ -404,7 +418,7 @@
 
 <script>
 let activeMachine = 'A2L';
-let selectedMarginPercent = 0.50; // 50% Detal
+let selectedMarginPercent = 0.60; // 60% Detal
 
 function selectMachine(type) {
     activeMachine = type;
@@ -412,10 +426,8 @@ function selectMachine(type) {
     document.getElementById('btnA2').classList.remove('active');
     if (type === 'A1') {
         document.getElementById('btnA1').classList.add('active');
-        document.getElementById('powerWatts').value = 80;
     } else {
         document.getElementById('btnA2').classList.add('active');
-        document.getElementById('powerWatts').value = 150;
     }
     calculate();
 }
@@ -461,10 +473,13 @@ function calculate() {
     const cadRate = parseFloat(document.getElementById('cadRate').value) || 0;
 
     // Advanced parameters
+    const rentCost = parseFloat(document.getElementById('rentCost').value) || 0;
+    const payrollCost = parseFloat(document.getElementById('payrollCost').value) || 0;
+    const adsCost = parseFloat(document.getElementById('adsCost').value) || 0;
     const wasteMargin = (parseFloat(document.getElementById('wasteMargin').value) || 15) / 100;
     const spareCostPerHour = parseFloat(document.getElementById('spareCost').value) || 0.20;
     const kwhRate = parseFloat(document.getElementById('kwhRate').value) || 0.05;
-    const powerWatts = parseFloat(document.getElementById('powerWatts').value) || 120;
+    const powerWatts = (activeMachine === 'A1') ? 80 : 150;
 
     // 1. Material Cost with waste/error buffer
     const baseCostPerGram = spoolPrice / 1000;
@@ -478,27 +493,29 @@ function calculate() {
     const kwhConsum = powerWatts / 1000;
     const electricityCostPerHour = kwhConsum * kwhRate;
 
-    // 4. Machine Total Direct Operating Cost (Depreciation + Spares + Power)
+    // 4. Direct Machine Operating Cost Total
     const printTimeHours = hours + (minutes / 60);
     const directMachineCostPerHour = depreciationPerHour + spareCostPerHour + electricityCostPerHour;
     const directMachineTotal = printTimeHours * directMachineCostPerHour;
 
-    // 5. Fixed Overhead Absorption Share ($500 rent + $250 labor / 900 farm capacity hours = ~$0.83/h)
-    const overheadPerHour = 0.83;
+    // 5. Enterprise Fixed Overhead Absorption
+    // Total monthly fixed OPEX = Rent + Payroll + Ads + Services ($50)
+    const totalMonthlyFixed = rentCost + payrollCost + adsCost + 50;
+    // Farm capacity assumption = 900 print hours / month across 3 machines
+    const overheadPerHour = totalMonthlyFixed / 900;
     const overheadTotal = printTimeHours * overheadPerHour;
 
-    // 6. Total Base Cost (Cost de Produccin Real)
+    // 6. Total Enterprise Base Cost (Costo de Produccin Real Completo)
     const baseProductionCost = materialCost + directMachineTotal + overheadTotal + extraCosts;
 
     // 7. CAD Design Service
     const cadTotal = cadHours * cadRate;
 
-    // 8. Profit Margin & Suggested Price
-    // Price = BaseCost / (1 - MarginPercent) + CAD
+    // 8. Net Enterprise Profit & Suggested Price
     const calculatedPrice = (baseProductionCost / (1 - selectedMarginPercent)) + cadTotal;
     const profitAmount = calculatedPrice - baseProductionCost;
 
-    // 9. Minimum Job Fee Check ($6.00 USD)
+    // 9. Minimum Order Check ($6.00 USD)
     let isMinApplied = false;
     let finalPrice = calculatedPrice;
 
@@ -509,7 +526,8 @@ function calculate() {
 
     // Display updates
     document.getElementById('txtMat').innerText = '$' + materialCost.toFixed(2) + ' USD';
-    document.getElementById('txtMac').innerText = '$' + (directMachineTotal + overheadTotal).toFixed(2) + ' USD';
+    document.getElementById('txtMac').innerText = '$' + directMachineTotal.toFixed(2) + ' USD';
+    document.getElementById('txtFixed').innerText = '$' + overheadTotal.toFixed(2) + ' USD';
     document.getElementById('txtExtra').innerText = '$' + extraCosts.toFixed(2) + ' USD';
     document.getElementById('txtCad').innerText = '$' + cadTotal.toFixed(2) + ' USD';
     document.getElementById('txtProfit').innerText = '$' + profitAmount.toFixed(2) + ' USD (' + Math.round(selectedMarginPercent*100) + '%)';
