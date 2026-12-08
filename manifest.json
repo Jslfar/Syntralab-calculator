@@ -1,0 +1,28 @@
+{
+  "name": "SYNTRA CALC PRO — Calculadora Profesional de Impresión 3D",
+  "short_name": "SYNTRA CALC",
+  "description": "Calculadora profesional de costos, precios duales BCV/USDT, análisis G-code/3MF/STL y cotizaciones ejecutivas para impresión 3D.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090A0F",
+  "theme_color": "#090A0F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/syntra-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}

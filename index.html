@@ -1,545 +1,816 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Calculadora 3D Mobile - SYNTRA LAB</title>
-    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAGFUlEQVR4nO3dS3IbORBF0XRHr0GDjmjvwvtfgHahoTfRPbARokss1g8FZL53z9xBonCZgouU+O3tn3//C0DEX7OfANATQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUMKQUPK37OfgJKf7x+n/+3bj+8dn4mvb/yxxuOuhHsUoR9D0DuNjHgNcW8j6BcyRLyGuJ8j6IXMEa8h7k8E/VvFkJcIm6AlQl5yDtv6PrRizBG669rDckI7bbjbtLYK2inkJZewbY4czjFH+KzfImiXzdzicB3kg3bYxCPUr4d00Oqbd5bydZENWnnTelC9PpJ3OWZu1pm7CdWeb2ZyQat8tFNlHaNJBT0ighmbr7quO8gEfeemZ9psl3WeJRH0XZuceYMd17xH+bscrht71/OrfveDX5JdyB7yo/Zcq0fYU+kJ3XsjK8X8qPfzrvwCYUJH3ZAfMa1/KTuhe22cQsyPeq2n6gujbNA9qMXcqK5rj5JB95ge6pveY30Vp3TJoIE15YJmOu/nOKXLBX2VS8yN23rtgoa2UkFf/fHnNq2aq+uudOxI/8ZKpYuJ+dJO6J/vH11jdp3Ojcv6UwbNVF7HtXktXdBs2HOPP7FmXKMq+5IqaNfPNm/hcyv7pQoaf3r1/4gqE3O0NEGzQX/acz24Zl+lv23nhkivIeiFWd81ePZxf75/WJyN95IKuurGXp3Ko6Ku8OJJc4Z2NfKI4XCcSfV3OTJ8tfCoz4vcEdfaYzv9MjETurOteHq/pb/12Hc8VuZJnyros6/8nhOj14fiR8W19TzcpDpyNEc24o4ff44hnJHx6JFqQjd7L1TGCzrTyOuR9dqnnNCPnk3LUbeo8FXWkJv096GzX8DZ3n58H/biq7AX6Sf0TNmn9KiYK4TcpDxDZ5F1I0f+Hbus12ANQRfEEWMdR44dsh89eqsYcsOE3qHyBh9Vfa1M6AOUJ3X1kBsm9E7EXEP6+9CzKYccoRVzBEG/pByzWsgNQT+hHHKEbswRBP3FrO/Y5k2SPgj6t9FTefS3VjnEHEHQ00Ie+dguMUeYB81U1mP5xor6f/oiPGOOMJzQ6jG7htzYBK0ecgQxR5i89U3MPqQnNCH7kZ3QxOxJbkITsjeZoB1CjiDmLRJHDpeYI7zWekbpCc3mYqnshHaO2XntW8q99c1mfuI8/VWpIwcxjzfrbwueVWJCE/K6u+Lac80zhp3+DD36N0gybtJoe695xkGTNug7v7rhGUL+5eg1zxZ12qBHBbacytVeRD2f75XvSswibdAjzJzK7bH5ydBX6qDv2uzZZ+XlY2eIuseXf2aQ/rZdzz/qPTuc2Y/vIH3QvcyOafbjN1km6V1K3IeOqPsts1lCbu4MOsNaU5+hszm6YRk22A1B38Qt5izrJeiDtjZu9h0UdxZB9z43rgWbPeS7zs+Z1l0m6EwXbcl5Kmdbd5mgs+GdvpxrL3PbLuL6j8yMGzBKz+NG5uto88YKrskc8aNSR46rF1X9XbI1Tj/ZSgUNbLEL2m1Ku623XNDZPhSfWY91VjpuRBQMGnilZNBM6W2O0zmiaNC9qEatuq49ygY98zPOman8ds9ZvLESnxFU3cQIvRfmWWUndET/AKtGMerThBUwoRcqTeuqL8A7lZ7QEXP/tttMDp9tPqPUp+1eUf/lz8ZlnWfJBB0xZqrO2HTVdd1BKuiIen+bbo3KOkaTCzpi7vn3TBzVnm9mkkFH5P9PXQZqMUcI3OVYo7hZPaleH9mgI3Q37Srl6yIddIT25p2hfj3kg47Q38S9HK6DRdARHpv5isv6Ze9yvOJ0B8Ql5MYy6EY5bLeQG5sjxzOqm666rj2sJ/QjhWntHHJD0AsVwybkTwT9Qua4ifg5gt4pQ9xEvI2gT+CjnXkRdEcZvnrOHUFDivV9aOghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEghaEj5H0f1YirbA+KcAAAAAElFTkSuQmCC">
-    <link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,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">
-    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEi0lEQVR4nO3d7XEbNxSG0VUmFdB1uP9CVIfUgvMnGDMOKS33CxcvzvntGS8vnsEAlES+3W63XwuE+Kv3A8CRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQF/h8/+j9CNN480ey53kU8u3njw5PMg9Bn+C7HVnU5xH0wV45Xgj7eII+yJ5zsrCPI+idjrzwCXs/QW+0NuQW6av/nm0EvcGeOIV9LkG/4MgYhX0OQa9wZnzCPpagv3BVbKI+jqCf6BGZsPcT9B8qRFXhGUYl6H9VjKjiM1U3fdDVo6n+fNVMHfRIsYz0rD1NGfTIcYz87FeYKuikGJJey5GmCDp18VNf1x7RQc/yu8nC/i026BkXecbX/Ke4oC3q3DOICXrmRXxk1nkMH/SsC7fWbPMZOujZFmuPWWY1ZNCzLM4Z0mc3VNDpi3GV5DkOEXTyAvSUONfyQScOvZqkGZcNOmnIo0iYebmgE4Y6stHnXybo0QeZZtT1KBH0qMObwWhr0zXo0YY1s1HWqkvQowyH/xph3UoGLeTaKodd7jtWxFzf7eePsutUKuiqQ+KximGXChr2EjRR/u79AKOr9h2E1Y4AV7ND71AtZuzQmwi5Ljs0UQT9IrtzbYImiqCJIugXOG7UJ2iiCJoo3oc+wew/revJDk0UQa/kQjgGQRNF0Adzfu5L0EQRNFEEvYIL4TgETRRBH8iFsD9BE0XQRBH0N1wIxyJoogj6IC6ENQiaKIImiqC/8MqF0OWxBn+xcqBnUTtfX0fQFxD6dQTdkdCPJ+iChL6dS+EXqgX0+f7h8vkNQRNF0N+o+MU4dunnBD0oUT/mUrjSs11aWLUIeieh1yLokwi9D0FfTOjnEnQR96GLezvvchBF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0ETx66OLX9dMYocmiqCJImiiCJoogiaKoAdV7ePJqhD0gMT8nKDZpdp7+KV+sNKGYwd6rNJcqoXclAq6uTrsSqFUVzXk5u12u/3q9Z+vHY7g+nsl5J7r1fUMvfaFV98V0o0S87J03qHv2a3rGSnkpkzQjbD7GzHkplzQjbD7GH3uZYNelvGHO5KRd+V7pYNuhH2elJCbIYJuhH2ctJCboYJuhL1PaszLMmjQyyLqLZJDboYNuhH292YIuRk+6EbYj802l5igm9kW8JmZduV7cUEvy9xRzxpyExl0M1PYs4fcRAfdpIct5t+mCLpJC1vI/zdV0MuSEbWQn5su6GbUsEd97qtMG3QzSiB25XWmD7qpGraQXyPoO5WiFvI2gn6gd9hi3k7QX7g6bCHvJ+gVzg5byMcR9EpnRd37eJNG0C86KkC78jkEvdHWsIV8LkHvdMbHlAl5O58PvdPR8Yl5Hzv0gfbs1kI+hqBP4Jzcj6BP9FXYQj6HM/SJnkUr5vPYoS/y+f4h5AsImiiOHEQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0Uf4BOEQpn+hDpq0AAAAASUVORK5CYII=">
-    <link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEi0lEQVR4nO3d7XEbNxSG0VUmFdB1uP9CVIfUgvMnGDMOKS33CxcvzvntGS8vnsEAlES+3W63XwuE+Kv3A8CRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQF/h8/+j9CNN480ey53kU8u3njw5PMg9Bn+C7HVnU5xH0wV45Xgj7eII+yJ5zsrCPI+idjrzwCXs/QW+0NuQW6av/nm0EvcGeOIV9LkG/4MgYhX0OQa9wZnzCPpagv3BVbKI+jqCf6BGZsPcT9B8qRFXhGUYl6H9VjKjiM1U3fdDVo6n+fNVMHfRIsYz0rD1NGfTIcYz87FeYKuikGJJey5GmCDp18VNf1x7RQc/yu8nC/i026BkXecbX/Ke4oC3q3DOICXrmRXxk1nkMH/SsC7fWbPMZOujZFmuPWWY1ZNCzLM4Z0mc3VNDpi3GV5DkOEXTyAvSUONfyQScOvZqkGZcNOmnIo0iYebmgE4Y6stHnXybo0QeZZtT1KBH0qMObwWhr0zXo0YY1s1HWqkvQowyH/xph3UoGLeTaKodd7jtWxFzf7eePsutUKuiqQ+KximGXChr2EjRR/u79AKOr9h2E1Y4AV7ND71AtZuzQmwi5Ljs0UQT9IrtzbYImiqCJIugXOG7UJ2iiCJoo3oc+wew/revJDk0UQa/kQjgGQRNF0Adzfu5L0EQRNFEEvYIL4TgETRRBH8iFsD9BE0XQRBH0N1wIxyJoogj6IC6ENQiaKIImiqC/8MqF0OWxBn+xcqBnUTtfX0fQFxD6dQTdkdCPJ+iChL6dS+EXqgX0+f7h8vkNQRNF0N+o+MU4dunnBD0oUT/mUrjSs11aWLUIeieh1yLokwi9D0FfTOjnEnQR96GLezvvchBF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0ETx66OLX9dMYocmiqCJImiiCJoogiaKoAdV7ePJqhD0gMT8nKDZpdp7+KV+sNKGYwd6rNJcqoXclAq6uTrsSqFUVzXk5u12u/3q9Z+vHY7g+nsl5J7r1fUMvfaFV98V0o0S87J03qHv2a3rGSnkpkzQjbD7GzHkplzQjbD7GH3uZYNelvGHO5KRd+V7pYNuhH2elJCbIYJuhH2ctJCboYJuhL1PaszLMmjQyyLqLZJDboYNuhH292YIuRk+6EbYj802l5igm9kW8JmZduV7cUEvy9xRzxpyExl0M1PYs4fcRAfdpIct5t+mCLpJC1vI/zdV0MuSEbWQn5su6GbUsEd97qtMG3QzSiB25XWmD7qpGraQXyPoO5WiFvI2gn6gd9hi3k7QX7g6bCHvJ+gVzg5byMcR9EpnRd37eJNG0C86KkC78jkEvdHWsIV8LkHvdMbHlAl5O58PvdPR8Yl5Hzv0gfbs1kI+hqBP4Jzcj6BP9FXYQj6HM/SJnkUr5vPYoS/y+f4h5AsImiiOHEQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0Uf4BOEQpn+hDpq0AAAAASUVORK5CYII=">
-    <style>
-        :root {
-            --bg-dark: #090a0d;
-            --calc-body: #12141c;
-            --display-bg: #07080b;
-            --input-bg: #1c1f2b;
-            --btn-bg: #25293a;
-            --btn-active: #32384d;
-            --accent-cyan: #00e5ff;
-            --accent-green: #00ff88;
-            --accent-orange: #ffb74d;
-            --text-main: #ffffff;
-            --text-dim: #8e95a5;
-            --border-color: #272c3d;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090A0F">
+  <title>SYNTRA CALC PRO — Calculadora Profesional de Impresión 3D</title>
+  <meta name="description" content="Calculadora profesional de manufactura 3D con análisis G-code/3MF/STL, purga AMS, estructura de 6 pilares de costo y precios duales BCV/USDT.">
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            margin: 0;
-            padding: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .phone-frame {
-            background-color: var(--calc-body);
-            border: 2px solid var(--border-color);
-            border-radius: 24px;
-            padding: 20px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 229, 255, 0.15);
-        }
-
-        .header-brand {
-            text-align: center;
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--accent-cyan);
-            letter-spacing: 1.5px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        /* DISPLAY SCREEN */
-        .digital-screen {
-            background-color: var(--display-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 18px;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.9);
-        }
-
-        .screen-breakdown {
-            font-size: 11px;
-            color: var(--text-dim);
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-
-        .screen-breakdown span:last-child {
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        .screen-main {
-            border-top: 1px dashed var(--border-color);
-            margin-top: 10px;
-            padding-top: 10px;
-            text-align: right;
-        }
-
-        .main-label {
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent-cyan);
-            margin-bottom: 2px;
-        }
-
-        .main-amount {
-            font-size: 32px;
-            font-weight: 900;
-            color: var(--accent-green);
-            font-family: 'Courier New', Courier, monospace;
-            text-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
-        }
-
-        .min-alert {
-            font-size: 10px;
-            color: var(--accent-orange);
-            text-align: right;
-            margin-top: 2px;
-            display: none;
-        }
-
-        /* SECTION TAGS */
-        .section-tag {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 0.8px;
-        }
-
-        /* TOGGLES */
-        .toggle-group {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-
-        .toggle-btn {
-            flex: 1;
-            padding: 10px 6px;
-            background-color: var(--btn-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-dim);
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .toggle-btn.active {
-            background-color: rgba(0, 229, 255, 0.18);
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
-        }
-
-        /* INPUTS */
-        .input-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .input-box {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .input-box label {
-            font-size: 11px;
-            color: var(--text-dim);
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .input-box input, .input-box select {
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 700;
-            width: 100%;
-            outline: none;
-            text-align: center;
-        }
-
-        .input-box input:focus, .input-box select:focus {
-            border-color: var(--accent-cyan);
-        }
-
-        .quick-add {
-            display: flex;
-            gap: 6px;
-            margin-top: 4px;
-        }
-
-        .btn-small {
-            flex: 1;
-            background: var(--btn-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-dim);
-            padding: 6px 0;
-            font-size: 10px;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-small:active {
-            background: var(--accent-cyan);
-            color: #000;
-        }
-
-        /* ADVANCED ACCORDION */
-        .advanced-toggle {
-            font-size: 11px;
-            color: var(--accent-cyan);
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 0;
-            margin-bottom: 10px;
-            font-weight: 700;
-            text-decoration: underline;
-        }
-
-        .advanced-panel {
-            display: none;
-            background: #0f1118;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 14px;
-        }
-
-        /* BUTTONS */
-        .btn-action-row {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .btn-clear {
-            background-color: rgba(255, 82, 82, 0.18);
-            border: 1px solid #ff5252;
-            color: #ff5252;
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .btn-calc {
-            background: linear-gradient(135deg, #00e5ff, #00b0ff);
-            color: #000;
-            font-size: 15px;
-            font-weight: 900;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.35);
-        }
-
-        .btn-calc:active {
-            transform: scale(0.98);
-        }
-    </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-<div class="phone-frame">
-    <div class="header-brand">⚙️ SYNTRA LAB ENTERPRISE</div>
-
-    <!-- PANTALLA DIGITAL DE COSTOS Y MARGEN -->
-    <div class="digital-screen">
-        <div class="screen-breakdown">
-            <span>🧵 Filamento + Mermas:</span>
-            <span id="txtMat">$0.00 USD</span>
-        </div>
-        <div class="screen-breakdown">
-            <span>⚡ Energía + Repuestos + Deprec.:</span>
-            <span id="txtMac">$0.00 USD</span>
-        </div>
-        <div class="screen-breakdown">
-            <span>🏢 Fijos (Alquiler+Nómina+Ads):</span>
-            <span id="txtFixed">$0.00 USD</span>
-        </div>
-        <div class="screen-breakdown">
-            <span>📦 Insumos / Herrajes Extra:</span>
-            <span id="txtExtra">$0.00 USD</span>
-        </div>
-        <div class="screen-breakdown">
-            <span>✏️ Servicio CAD / Diseño:</span>
-            <span id="txtCad">$0.00 USD</span>
-        </div>
-        <div class="screen-breakdown">
-            <span>📈 Ganancia Neta Empresa:</span>
-            <span id="txtProfit">$0.00 USD</span>
+  <!-- TOP TELEMETRY BAR (BCV + BINANCE P2P + MODO VENEZUELA) -->
+  <div class="telemetry-bar">
+    <div class="telemetry-inner">
+      <div class="telemetry-rates">
+        <div class="rate-pill">
+          <span class="amber-dot" title="Tasa sincronizada"></span>
+          <label for="calc-bcv">BCV</label>
+          <input type="number" id="calc-bcv" step="0.01" min="0.01" value="896.12" aria-label="Tasa oficial BCV">
+          <span class="mono" style="color:var(--text-dim)">Bs</span>
         </div>
 
-        <div class="screen-main">
-            <div class="main-label">PRECIO SUGERIDO AL CLIENTE</div>
-            <div class="main-amount" id="txtTotal">$0.00</div>
-            <div class="min-alert" id="minNotice">⚠️ Ajustado a Mínimo ($6.00 USD)</div>
+        <div class="rate-pill p2p">
+          <label for="calc-p2p">Binance P2P</label>
+          <input type="number" id="calc-p2p" step="0.01" min="0.01" value="1025.00" aria-label="Tasa Binance P2P USDT">
+          <span class="mono" style="color:var(--text-dim)">Bs</span>
         </div>
+
+        <span class="spread-badge tnum" id="spreadBadge">Brecha: +14.4%</span>
+
+        <button type="button" class="icon-btn" id="btnRefreshRates" title="Sincronizar tasas BCV y P2P en vivo">
+          ↻ Sync Tasas
+        </button>
+        <span id="rateStatusText" style="color:var(--text-dim); font-size:11px;">Referencia inicial</span>
+      </div>
+
+      <div class="telemetry-actions">
+        <label class="switch-pill" title="Activa precios duales BCV vs Divisa Limpia para proteger tu reposición">
+          <input type="checkbox" id="dualCurrencyEnabled" checked>
+          <span>🇻🇪 Modo Dual BCV / USDT</span>
+        </label>
+        <button type="button" class="icon-btn" id="btnOpenHistory">📜 Historial (<span id="historyCount">0</span>)</button>
+        <button type="button" class="icon-btn" id="btnOpenSettings">⚙️ Taller / JSON</button>
+      </div>
     </div>
+  </div>
 
-    <!-- SELECCIÓN DE IMPRESORA -->
-    <div class="section-tag">🖨️ Impresora Asignada</div>
-    <div class="toggle-group">
-        <div class="toggle-btn" id="btnA1" onclick="selectMachine('A1')">A1 Mini<br>($2.50 / h)</div>
-        <div class="toggle-btn active" id="btnA2" onclick="selectMachine('A2L')">A2L 320mm<br>($3.50 / h)</div>
+  <!-- STICKY APP HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-lockup" id="top">
+        <img src="assets/syntra-logo.png" alt="Syntra Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-title">SYNTRA</span>
+          <span class="brand-sub">CALC PRO &bull; MFG SUITE</span>
+        </div>
+      </a>
+
+      <div class="workshop-switcher" role="group" aria-label="Perfil del taller">
+        <button type="button" class="ws-btn" data-profile="maker">🏠 Maker Casa</button>
+        <button type="button" class="ws-btn active" data-profile="pro">🏭 Taller Pro</button>
+        <button type="button" class="ws-btn" data-profile="farm">⚡ Granja 3D</button>
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="cart-pill-btn" id="btnScrollCart">
+          <span>📋 Proyecto</span>
+          <span class="cart-count-badge tnum" id="headerCartCount">0</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- TIPO DE PEDIDO / MARGEN DE GANANCIA -->
-    <div class="section-tag">📈 TIPO DE PEDIDO / MARGEN</div>
-    <div class="toggle-group">
-        <div class="toggle-btn" id="btnWholesale" onclick="selectMargin(0.35, 'btnWholesale')">🏭 Mayor<br>(35%)</div>
-        <div class="toggle-btn active" id="btnRetail" onclick="selectMargin(0.60, 'btnRetail')">🛍️ Detal<br>(60%)</div>
-        <div class="toggle-btn" id="btnCustom" onclick="selectMargin(0.75, 'btnCustom')">👑 VIP/Express<br>(75%)</div>
+  <!-- MAIN 2-COLUMN WORKSTATION -->
+  <main class="workspace-container">
+
+    <!-- LEFT COLUMN: 5 STRUCTURAL COST PILLARS + FILE ANALYZER -->
+    <section class="inputs-column">
+
+      <!-- SMART DROPZONE (.GCODE / .3MF / .STL) -->
+      <div class="dropzone-card" id="dropzone" tabindex="0" role="button" aria-label="Subir archivo .gcode, .3mf o .stl">
+        <input type="file" id="modelFileInput" accept=".gcode,.gco,.g,.3mf,.stl" hidden>
+        <div class="dropzone-info">
+          <div class="dropzone-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div>
+            <div class="dropzone-title">Analizador Instantáneo .GCODE / .3MF / .STL</div>
+            <div class="dropzone-sub">Arrastra tu laminado de Bambu Studio, OrcaSlicer, PrusaSlicer o Cura (100% local)</div>
+          </div>
+        </div>
+
+        <div class="dropzone-controls" onclick="event.stopPropagation()">
+          <div class="infill-mini" title="Relleno % usado solo al estimar archivos .STL crudos">
+            <span>Infill STL</span>
+            <input type="number" id="stlInfill" value="20" min="5" max="100" step="5">
+            <span>%</span>
+          </div>
+          <button type="button" class="icon-btn" id="btnSelectFile">📂 Elegir Archivo</button>
+        </div>
+
+        <div class="parsed-banner" id="parsedBanner"></div>
+      </div>
+
+      <!-- CARD 01: PIEZA, MATERIAL & PURGA AMS -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-num">01</span>
+            <h2 class="card-title">Pieza, Material &amp; Purga AMS</h2>
+          </div>
+          <span class="card-badge tnum" id="badgeMatCost">$0.00</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field span-2">
+            <label for="partName">Nombre de la Pieza / Proyecto</label>
+            <input type="text" id="partName" class="input-control" value="Soporte Técnico Personalizado" placeholder="Ej. Llavero Corporativo, Carcasa Sensor">
+          </div>
+
+          <div class="field">
+            <label for="quantity">Cantidad de Piezas (Lote)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="quantity" class="input-control num-input" value="1" min="1" step="1">
+              <span class="unit-tag">uds</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="unitsPerPlate">Piezas por Cama (Placa)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="unitsPerPlate" class="input-control num-input" value="1" min="1" step="1">
+              <span class="unit-tag">u/cama</span>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="filamentPreset">
+              <span>Catálogo Syntra Supply / Material</span>
+              <span class="toggle-label" style="font-size:11px;">
+                <input type="checkbox" id="useCashSpoolBasis" checked>
+                <span>Usar costo bobina Cash/USDT</span>
+              </span>
+            </label>
+            <select id="filamentPreset" class="select-control"></select>
+            <span class="field-hint" id="filamentNotesHint"></span>
+          </div>
+
+          <div class="field">
+            <label for="spoolPrice">Costo Carrete / Botella ($/kg o L)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="spoolPrice" class="input-control num-input" value="18.00" min="0" step="0.5">
+              <span class="unit-tag">USD</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spoolWeight">Contenido Bobina (g o mL)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="spoolWeight" class="input-control num-input" value="1000" min="1" step="50">
+              <span class="unit-tag" id="weightUnitTag">g</span>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="modelGrams">
+              <span>Material Neto por Pieza (<span id="modelWeightLabel">gramos</span>)</span>
+              <span class="field-hint">Según Bambu Studio / Orca / Cura</span>
+            </label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="modelGrams" class="input-control num-input" value="85" min="0" step="1">
+              <span class="unit-tag" id="modelGramUnit">g</span>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="10">+10g</button>
+              <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="25">+25g</button>
+              <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="50">+50g</button>
+              <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="100">+100g</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AMS / MULTI-MATERIAL SUB-PANEL -->
+        <div class="sub-panel">
+          <div class="sub-panel-header" id="amsHeaderToggle">
+            <label class="toggle-label" onclick="event.stopPropagation()">
+              <input type="checkbox" id="amsEnabled">
+              <span>🎨 Multicolor / Purga AMS (Torre + Poop)</span>
+            </label>
+            <span class="field-hint tnum" id="amsWastePreview">+0.0g/ud</span>
+          </div>
+          <div class="sub-panel-body collapsed" id="amsBody">
+            <div class="grid-3">
+              <div class="field">
+                <label for="amsSwaps">Cambios de Color</label>
+                <input type="number" id="amsSwaps" class="input-control num-input" value="25" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="amsGramsPerSwap">Purga / Cambio (g)</label>
+                <input type="number" id="amsGramsPerSwap" class="input-control num-input" value="0.80" min="0" step="0.1">
+              </div>
+              <div class="field">
+                <label for="amsTowerGrams">Torre Limpieza (g)</label>
+                <input type="number" id="amsTowerGrams" class="input-control num-input" value="12" min="0" step="1">
+              </div>
+            </div>
+            <span class="field-hint" style="display:block; margin-top:6px;">
+              El desperdicio de purga y torre se divide automáticamente entre las piezas por cama.
+            </span>
+          </div>
+        </div>
+
+        <!-- SLA CONSUMABLES (VISIBLE ONLY FOR RESIN) -->
+        <div class="sub-panel" id="slaPanel" style="display:none;">
+          <div class="field">
+            <label for="resinConsumablesUnit">Consumibles SLA por pieza (Alcohol IPA, guantes, FEP, curado)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="resinConsumablesUnit" class="input-control num-input" value="0.60" min="0" step="0.1">
+              <span class="unit-tag">USD</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 02: IMPRESORA, TIEMPO & RIESGO DE FALLO -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-num">02</span>
+            <h2 class="card-title">Impresora, Tiempo &amp; Riesgo de Fallo</h2>
+          </div>
+          <span class="card-badge tnum" id="badgeMachCost">$0.00</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field span-2">
+            <label for="printerPreset">
+              <span>Impresora Asignada</span>
+              <span class="mono" style="color:var(--accent-amber-bright);" id="machineRateBadge">$0.31 / h real</span>
+            </label>
+            <select id="printerPreset" class="select-control"></select>
+          </div>
+
+          <div class="field">
+            <label for="hours">Horas por Pieza</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="hours" class="input-control num-input" value="2" min="0" step="1">
+              <span class="unit-tag">hrs</span>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-add-target="hours" data-add-val="1">+1h</button>
+              <button type="button" class="chip-btn" data-add-target="hours" data-add-val="3">+3h</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="minutes">Minutos (Rollover automático)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="minutes" class="input-control num-input" value="30" min="0" max="59" step="1">
+              <span class="unit-tag">min</span>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-add-min="15">+15m</button>
+              <button type="button" class="chip-btn" data-add-min="30">+30m</button>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="failureRatePct">
+              <span>Reserva por Fallos / Merma (% sobre Material + Máquina)</span>
+              <span class="field-hint">Cubre atascos, cortes de luz o warping</span>
+            </label>
+            <div class="grid-2" style="align-items:center;">
+              <div class="chip-row" style="margin-top:0;">
+                <button type="button" class="chip-btn failure-chip" data-failure="5">5%</button>
+                <button type="button" class="chip-btn failure-chip active" data-failure="10">10%</button>
+                <button type="button" class="chip-btn failure-chip" data-failure="15">15%</button>
+                <button type="button" class="chip-btn failure-chip" data-failure="25">25%</button>
+              </div>
+              <div class="input-wrap has-unit">
+                <input type="number" id="failureRatePct" class="input-control num-input" value="10" min="0" max="95" step="1">
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-header" id="printerSpecsToggle">
+            <span class="sub-panel-title">🔧 Parámetros Técnicos de Máquina (Amortización + Luz + Desgaste)</span>
+            <span class="field-hint">Editar ▾</span>
+          </div>
+          <div class="sub-panel-body collapsed" id="printerSpecsBody">
+            <div class="grid-3">
+              <div class="field">
+                <label for="printerPrice">Valor Equipo ($)</label>
+                <input type="number" id="printerPrice" class="input-control num-input" value="950" min="0" step="25">
+              </div>
+              <div class="field">
+                <label for="printerLifespanHours">Vida Útil (h)</label>
+                <input type="number" id="printerLifespanHours" class="input-control num-input" value="6000" min="100" step="500">
+              </div>
+              <div class="field">
+                <label for="powerWatts">Consumo (W)</label>
+                <input type="number" id="powerWatts" class="input-control num-input" value="150" min="0" step="10">
+              </div>
+              <div class="field">
+                <label for="kwhRate">Tarifa Luz ($/kWh)</label>
+                <input type="number" id="kwhRate" class="input-control num-input" value="0.05" min="0" step="0.01">
+              </div>
+              <div class="field">
+                <label for="spareCostPerHour">Desgaste/Boq. ($/h)</label>
+                <input type="number" id="spareCostPerHour" class="input-control num-input" value="0.14" min="0" step="0.02">
+              </div>
+              <div class="field">
+                <label>Desglose / h</label>
+                <div class="input-control mono" id="machineBreakdownMini" style="font-size:11px; color:var(--chrome-silver); text-align:center;">
+                  --
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 03: MANO DE OBRA, POST-PROCESO & DISEÑO CAD -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-num">03</span>
+            <h2 class="card-title">Mano de Obra, Post-Proceso &amp; CAD</h2>
+          </div>
+          <span class="card-badge tnum" id="badgeLaborCost">$0.00</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="setupMinutes">Setup / Laminado (Lote)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="setupMinutes" class="input-control num-input" value="10" min="0" step="5">
+              <span class="unit-tag">min</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="postProcessMinutes">Post-Proceso (x Pieza)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="postProcessMinutes" class="input-control num-input" value="5" min="0" step="5">
+              <span class="unit-tag">min</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="laborHourlyRate">Tarifa Operador ($/h)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="laborHourlyRate" class="input-control num-input" value="8.00" min="0" step="1">
+              <span class="unit-tag">$/h</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="field">
+            <label for="cadHours">Horas Diseño CAD / Modelado 3D (Lote)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="cadHours" class="input-control num-input" value="0" min="0" step="0.5">
+              <span class="unit-tag">hrs</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cadRate">Tarifa Diseño CAD ($/h)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="cadRate" class="input-control num-input" value="15.00" min="0" step="1">
+              <span class="unit-tag">$/h</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 04: MARGEN, HERRAJES, URGENCIA & COMISIONES -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="step-num">04</span>
+            <h2 class="card-title">Margen, Herrajes, Urgencia &amp; Comisiones</h2>
+          </div>
+          <span class="card-badge tnum" id="badgeMarkupInfo">Margen 60%</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Modo de Rentabilidad</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-pricing-mode="margin">Margen Bruto %</button>
+              <button type="button" class="seg-btn" data-pricing-mode="markup">Markup (×)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rushSurchargePct">Prioridad / Urgencia</label>
+            <select id="rushSurchargePct" class="select-control">
+              <option value="0">Normal 48-72h (0%)</option>
+              <option value="25">Urgente 24h (+25%)</option>
+              <option value="45">Express Hoy (+45%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="marginControlsWrap">
+          <div class="seg-group" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn margin-preset" data-margin="35">🏭 Mayor 35%</button>
+            <button type="button" class="seg-btn margin-preset active" data-margin="60">🛍️ Detal 60%</button>
+            <button type="button" class="seg-btn margin-preset" data-margin="75">👑 VIP 75%</button>
+          </div>
+          <div class="grid-2" style="align-items:center;">
+            <input type="range" id="marginSlider" class="range-slider" min="10" max="88" step="1" value="60" aria-label="Deslizador margen">
+            <div class="input-wrap has-unit">
+              <input type="number" id="targetMarginPct" class="input-control num-input" value="60" min="0" max="95" step="1">
+              <span class="unit-tag">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="markupControlsWrap" style="display:none;">
+          <div class="grid-2" style="align-items:center;">
+            <input type="range" id="markupSlider" class="range-slider" min="1.2" max="8.0" step="0.1" value="2.5" aria-label="Deslizador markup">
+            <div class="input-wrap has-unit">
+              <input type="number" id="targetMarkup" class="input-control num-input" value="2.5" min="1" max="20" step="0.1">
+              <span class="unit-tag">×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="field">
+            <label for="hardwareCostUnit">Herrajes/Imanes (x Ud)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="hardwareCostUnit" class="input-control num-input" value="0.00" min="0" step="0.1">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="packagingCostUnit">Empaque (x Ud)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="packagingCostUnit" class="input-control num-input" value="0.00" min="0" step="0.1">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="shippingCostLot">Delivery / Envío (Lote)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="shippingCostLot" class="input-control num-input" value="0.00" min="0" step="0.5">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px; align-items:end;">
+          <div class="field">
+            <label for="platformFeePct">Comisión Canal / Afiliado</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="platformFeePct" class="input-control num-input" value="0" min="0" max="60" step="0.5">
+              <span class="unit-tag">%</span>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn fee-chip active" data-fee="0">0%</button>
+              <button type="button" class="chip-btn fee-chip" data-fee="8">8% Afil.</button>
+              <button type="button" class="chip-btn fee-chip" data-fee="11">11% ML</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="minOrderUsd">Pedido Mínimo ($)</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="minOrderUsd" class="input-control num-input" value="6.00" min="0" step="0.5">
+              <span class="unit-tag">USD</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="customDiscountPct">
+              <span>Desc. Lote %</span>
+              <label class="toggle-label" style="font-size:10.5px;">
+                <input type="checkbox" id="autoVolumeDiscount" checked>
+                <span>Auto</span>
+              </label>
+            </label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="customDiscountPct" class="input-control num-input" value="0" min="0" max="80" step="1">
+              <span class="unit-tag">%</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 05: ESTRUCTURA FIJA DEL TALLER (OPEX TRANSPARENTE) -->
+      <article class="card">
+        <div class="card-header" id="opexHeaderToggle" style="cursor:pointer; margin-bottom:0; border-bottom:none; padding-bottom:0;">
+          <div class="card-title-wrap">
+            <span class="step-num">05</span>
+            <h2 class="card-title">Estructura Fija del Taller (OPEX)</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label class="toggle-label" onclick="event.stopPropagation()">
+              <input type="checkbox" id="includeOverhead" checked>
+              <span>Incluir OPEX</span>
+            </label>
+            <span class="card-badge tnum" id="badgeOpexRate">$1.11 / h</span>
+          </div>
+        </div>
+
+        <div class="sub-panel-body collapsed" id="opexBody">
+          <div class="grid-3">
+            <div class="field">
+              <label for="rentCost">Alquiler Mensual ($)</label>
+              <input type="number" id="rentCost" class="input-control num-input" value="500" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="payrollCost">Nómina Mensual ($)</label>
+              <input type="number" id="payrollCost" class="input-control num-input" value="300" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="adsCost">Marketing &amp; Ads ($)</label>
+              <input type="number" id="adsCost" class="input-control num-input" value="150" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="utilitiesCost">Internet &amp; Servicios ($)</label>
+              <input type="number" id="utilitiesCost" class="input-control num-input" value="50" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="printerCount">Impresoras Activas</label>
+              <input type="number" id="printerCount" class="input-control num-input" value="3" min="1" step="1">
+            </div>
+            <div class="field">
+              <label for="monthlyHoursPerPrinter">Horas Útiles / Impr. / Mes</label>
+              <input type="number" id="monthlyHoursPerPrinter" class="input-control num-input" value="300" min="10" step="10">
+            </div>
+          </div>
+          <div class="field-hint tnum" id="opexSummaryLine" style="margin-top:8px;">
+            OPEX total: $1,000.00/mes &bull; Capacidad: 900 h/mes &bull; Absorción: $1.11/h (100% transparente, sin cargos ocultos)
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- RIGHT COLUMN: EXECUTIVE QUOTE DASHBOARD -->
+    <aside class="dashboard-column" id="dashboardAnchor">
+
+      <!-- DUAL-CURRENCY HERO CARD -->
+      <section class="hero-quote-card">
+        <div class="dual-price-grid">
+          <!-- DIVISA LIMPIA -->
+          <div class="price-box cash-box">
+            <div class="price-tag-top">
+              <span>⚡ Contado Divisa Limpia</span>
+              <span style="font-size:9.5px; opacity:0.85;">USDT / Cash $</span>
+            </div>
+            <div class="price-main-val tnum" id="outCashTotal">$0.00</div>
+            <div class="price-sub-val tnum" id="outCashUnit">$0.00 / ud</div>
+            <span class="savings-pill tnum" id="outSavingsBadge">Ahorras 12.6% vs BCV</span>
+          </div>
+
+          <!-- LISTA OFICIAL BCV -->
+          <div class="price-box bcv-box" id="bcvBoxWrap">
+            <div class="price-tag-top">
+              <span>🇻🇪 Lista Oficial BCV</span>
+              <span title="Protección anti-arbitraje: garantiza reposición 1:1 al liquidar en Binance P2P" style="cursor:help;">🛡️</span>
+            </div>
+            <div class="price-main-val tnum" id="outVesTotal">Bs. 0,00</div>
+            <div class="price-sub-val tnum" id="outBcvUsd">$0.00 USD BCV</div>
+            <div class="price-sub-val tnum" id="outVesUnit" style="font-size:10.5px; color:var(--text-dim);">Bs. 0,00 / ud</div>
+          </div>
+        </div>
+
+        <div class="min-order-alert tnum" id="minOrderAlert">
+          ⚠️ Pedido ajustado al mínimo operativo configurado ($6.00 USD)
+        </div>
+
+        <!-- 4-KPI TELEMETRY STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-label">Costo Base</div>
+            <div class="kpi-val tnum" id="kpiBaseCost">$0.00</div>
+            <div class="kpi-sub tnum" id="kpiBaseUnit">$0.00 / ud</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Utilidad Neta</div>
+            <div class="kpi-val positive tnum" id="kpiNetProfit">$0.00</div>
+            <div class="kpi-sub tnum" id="kpiRealMargin">0.0% margen</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Rentab. / Hora</div>
+            <div class="kpi-val tnum" id="kpiProfitPerHr">$0.00/h</div>
+            <div class="kpi-sub tnum" id="kpiMarkup">0.0× markup</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Producción</div>
+            <div class="kpi-val tnum" id="kpiPrintTime">0h 0m</div>
+            <div class="kpi-sub tnum" id="kpiSpools">0.00 rollos</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COST STRUCTURE DONUT & 6-PILLAR LEDGER -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h3 class="card-title">Estructura de Costos y Margen</h3>
+          </div>
+          <span class="card-badge tnum" id="ledgerTotalLabel">$0.00 Cash</span>
+        </div>
+
+        <div class="breakdown-wrap">
+          <div class="donut-box">
+            <svg id="costDonutSvg" width="128" height="128" viewBox="0 0 128 128" aria-label="Distribución de costos"></svg>
+            <div class="donut-center">
+              <div class="donut-center-label">Margen Real</div>
+              <div class="donut-center-val tnum" id="donutMarginVal">0%</div>
+            </div>
+          </div>
+
+          <div class="ledger-list" id="costLedger"></div>
+        </div>
+      </section>
+
+      <!-- ACTION BAR -->
+      <div class="action-grid">
+        <button type="button" class="btn btn-amber" id="btnAddToCart">➕ Agregar al Proyecto</button>
+        <button type="button" class="btn btn-silver" id="btnOpenWaModal">📲 Cotizar por WhatsApp</button>
+        <button type="button" class="btn btn-ghost" id="btnPrintPdf">🖨️ Presupuesto PDF</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-ghost" id="btnSaveHistory">💾 Guardar</button>
+          <button type="button" class="btn btn-danger" id="btnResetPiece">↺ Limpiar</button>
+        </div>
+      </div>
+
+      <!-- REVERSE TARGET SOLVER ("NEGOCIACIÓN RÁPIDA") -->
+      <section class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <h3 class="card-title">🎯 Simulador Inverso (Oferta del Cliente)</h3>
+          <span class="field-hint">¿Te piden rebaja?</span>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div class="field">
+            <label for="targetOfferInput">Si el cliente ofrece ($ Cash total):</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="targetOfferInput" class="input-control num-input" placeholder="Ej. 15.00" min="0" step="0.5">
+              <span class="unit-tag">USD</span>
+            </div>
+          </div>
+          <div class="solver-result" id="solverResultBox" style="margin-top:0;">
+            <div>
+              <div class="field-hint">Introduce un monto</div>
+              <strong class="tnum" id="solverProfitText">--</strong>
+            </div>
+            <span class="solver-badge profitable" id="solverStatusBadge">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BATCH VOLUME MATRIX -->
+      <section class="card">
+        <div class="card-header" id="batchMatrixToggle" style="cursor:pointer; margin-bottom:0; border-bottom:none; padding-bottom:0;">
+          <h3 class="card-title">📦 Matriz Escalonada por Volumen (Clic para aplicar)</h3>
+          <span class="field-hint">Ver tabla ▾</span>
+        </div>
+        <div class="sub-panel-body collapsed" id="batchMatrixBody">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Lote</th>
+                <th>Desc.</th>
+                <th>Unit. Cash</th>
+                <th>Total Cash</th>
+                <th>Total BCV (Bs)</th>
+              </tr>
+            </thead>
+            <tbody id="batchMatrixRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MULTI-PIECE PROJECT CART -->
+      <section class="card" id="projectCartSection" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">📋 Cotización Multi-Pieza (<span id="cartItemCountTitle">0</span>)</h3>
+          <button type="button" class="icon-btn" id="btnClearCart">Vaciar</button>
+        </div>
+        <div id="cartItemsList"></div>
+        <div class="sub-panel" style="margin-top:10px;">
+          <div class="ledger-row">
+            <span class="ledger-name">Total Proyecto Divisa (USDT/Cash):</span>
+            <strong class="ledger-val tnum" style="color:var(--accent-amber-bright);" id="cartTotalCash">$0.00</strong>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-name">Total Lista Oficial BCV:</span>
+            <strong class="ledger-val tnum" id="cartTotalVes">Bs. 0,00</strong>
+          </div>
+        </div>
+        <div class="action-grid" style="margin-top:10px;">
+          <button type="button" class="btn btn-amber" id="btnCartWa">📲 Enviar Proyecto WhatsApp</button>
+          <button type="button" class="btn btn-ghost" id="btnCartPdf">🖨️ PDF Proyecto</button>
+        </div>
+      </section>
+
+      <!-- SYNTRA SUPPLY SMART REPLENISHMENT -->
+      <section class="supply-banner">
+        <div class="supply-banner-text">
+          <h4 id="supplyTitle">Repón tu inventario en Syntra Supply (Lechería)</h4>
+          <p id="supplyDesc">Stock físico inmediato de Kingroon, placas PEI y hotends Bambu Lab.</p>
+        </div>
+        <a id="supplyWaLink" href="https://wa.me/584223446675" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:8px 12px; font-size:12px;">
+          Pedir Material ↗
+        </a>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- MOBILE STICKY BOTTOM BAR -->
+  <div class="mobile-dock">
+    <div>
+      <div style="font-size:10px; color:var(--accent-amber-bright); font-weight:800; text-transform:uppercase;">Contado USDT / Cash</div>
+      <div class="mono" style="font-size:17px; font-weight:900;" id="dockCash">$0.00</div>
+      <div class="mono" style="font-size:11px; color:var(--titanium-grey);" id="dockVes">BCV: Bs. 0,00</div>
     </div>
-
-    <!-- FILAMENTO, PESO Y MERMAS -->
-    <div class="section-tag">🧵 Filamento & Mermas</div>
-    <div class="input-grid">
-        <div class="input-box">
-            <label for="spoolPrice">Carrete ($/kg BCV)</label>
-            <input type="number" id="spoolPrice" value="22.00" step="0.5" oninput="calculate()">
-        </div>
-        <div class="input-box">
-            <label for="weight">Peso (Gramos)</label>
-            <input type="number" id="weight" value="110" step="1" oninput="calculate()">
-            <div class="quick-add">
-                <button class="btn-small" onclick="addVal('weight', 10)">+10g</button>
-                <button class="btn-small" onclick="addVal('weight', 50)">+50g</button>
-            </div>
-        </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-ghost" style="padding:9px 12px;" id="dockBtnResumen">Ver Desglose</button>
+      <button type="button" class="btn btn-amber" style="padding:9px 12px;" id="dockBtnWa">📲 WhatsApp</button>
     </div>
+  </div>
 
-    <!-- TIEMPO DE IMPRESIÓN & INSUMOS EXTRAS -->
-    <div class="section-tag">⏱️ Tiempo & Insumos Extra</div>
-    <div class="input-grid">
-        <div class="input-box">
-            <label for="hours">Horas Impresión</label>
-            <input type="number" id="hours" value="2" min="0" oninput="calculate()">
-            <div class="quick-add">
-                <button class="btn-small" onclick="addVal('hours', 1)">+1h</button>
-            </div>
+  <!-- WHATSAPP QUOTE MODAL -->
+  <div class="modal-backdrop" id="waModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📲 Cotización Lista para WhatsApp</h3>
+        <button type="button" class="close-btn" data-close-modal="waModal">×</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="clientNameInput">Nombre del Cliente</label>
+          <input type="text" id="clientNameInput" class="input-control" placeholder="Ej. Carlos Mendoza">
         </div>
-        <div class="input-box">
-            <label for="minutes">Minutos</label>
-            <input type="number" id="minutes" value="30" min="0" max="59" oninput="calculate()">
-            <div class="quick-add">
-                <button class="btn-small" onclick="addVal('minutes', 15)">+15m</button>
-            </div>
+        <div class="field">
+          <label for="workshopNameInput">Nombre de Tu Taller</label>
+          <input type="text" id="workshopNameInput" class="input-control" value="SYNTRA LAB">
         </div>
-        <div class="input-box full-width" style="grid-column: span 2;">
-            <label for="extraCosts">Insumos Extra / Llaveros / Empaque ($)</label>
-            <input type="number" id="extraCosts" value="0.00" step="0.1" placeholder="Ej. Aros, imanes, empacado" oninput="calculate()">
-        </div>
+      </div>
+      <textarea id="waPreviewText" class="wa-preview-box" readonly></textarea>
+      <div class="action-grid">
+        <button type="button" class="btn btn-ghost" id="btnCopyWa">📋 Copiar Texto</button>
+        <a id="btnSendWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Abrir en WhatsApp ↗</a>
+      </div>
     </div>
+  </div>
 
-    <!-- SERVICIO CAD -->
-    <div class="section-tag">📐 Servicio CAD / Diseño</div>
-    <div class="input-grid">
-        <div class="input-box">
-            <label for="cadHours">Horas CAD</label>
-            <input type="number" id="cadHours" value="0" step="0.5" min="0" oninput="calculate()">
-        </div>
-        <div class="input-box">
-            <label for="cadRate">Tarifa CAD ($/h)</label>
-            <input type="number" id="cadRate" value="12.00" step="1" oninput="calculate()">
-        </div>
+  <!-- HISTORY MODAL -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📜 Historial de Cotizaciones Guardadas</h3>
+        <button type="button" class="close-btn" data-close-modal="historyModal">×</button>
+      </div>
+      <div class="history-list" id="historyListContainer"></div>
     </div>
+  </div>
 
-    <!-- CONFIGURACIÓN AVANZADA DE COSTOS EMPRESARIALES FIJOS Y OPERATIVOS -->
-    <button class="advanced-toggle" onclick="toggleAdvanced()">🏢 Estructura Empresarial de Fijos & Luz 🏢</button>
-    <div class="advanced-panel" id="advPanel">
-        <div class="input-grid">
-            <div class="input-box">
-                <label for="rentCost">Alquiler Espacio ($)</label>
-                <input type="number" id="rentCost" value="500.00" step="10" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="payrollCost">Sueldo Empleado ($)</label>
-                <input type="number" id="payrollCost" value="300.00" step="10" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="adsCost">Marketing & Ads ($)</label>
-                <input type="number" id="adsCost" value="150.00" step="10" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="wasteMargin">Margen Error (%)</label>
-                <input type="number" id="wasteMargin" value="15" step="1" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="spareCost">Repuestos ($/h)</label>
-                <input type="number" id="spareCost" value="0.20" step="0.05" oninput="calculate()">
-            </div>
-            <div class="input-box">
-                <label for="kwhRate">Luz kWh ($)</label>
-                <input type="number" id="kwhRate" value="0.05" step="0.01" oninput="calculate()">
-            </div>
-        </div>
+  <!-- SETTINGS / EXPORT-IMPORT JSON MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Configuración de Taller &amp; Respaldo</h3>
+        <button type="button" class="close-btn" data-close-modal="settingsModal">×</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="workshopWaInput">Teléfono WhatsApp del Taller (para cotizaciones)</label>
+        <input type="text" id="workshopWaInput" class="input-control mono" value="+58 422-3446675">
+      </div>
+      <label class="toggle-label" style="margin-bottom:14px;">
+        <input type="checkbox" id="printShowInternalCosts">
+        <span>Incluir desglose interno de costos y utilidad al imprimir PDF</span>
+      </label>
+      <div class="action-grid">
+        <button type="button" class="btn btn-ghost" id="btnExportConfig">⬇️ Exportar JSON</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">
+          ⬆️ Importar JSON
+          <input type="file" id="importConfigInput" accept=".json" hidden>
+        </label>
+      </div>
+      <button type="button" class="btn btn-danger" id="btnHardReset" style="width:100%; margin-top:10px;">
+        Restablecer Parámetros de Fábrica
+      </button>
     </div>
+  </div>
 
-    <!-- BOTONES PRINCIPALES -->
-    <div class="btn-action-row">
-        <button class="btn-clear" onclick="clearAll()">🧹 Borrar</button>
-        <button class="btn-calc" onclick="calculate()">💵 CALCULAR COTIZACIÓN</button>
-    </div>
-</div>
+  <!-- DEDICATED PRINTABLE PDF QUOTE SHEET (@media print) -->
+  <section id="print-quote-sheet" aria-hidden="true"></section>
 
-<script>
-let activeMachine = 'A2L';
-let selectedMarginPercent = 0.60; // 60% Detal
-
-function selectMachine(type) {
-    activeMachine = type;
-    document.getElementById('btnA1').classList.remove('active');
-    document.getElementById('btnA2').classList.remove('active');
-    if (type === 'A1') {
-        document.getElementById('btnA1').classList.add('active');
-    } else {
-        document.getElementById('btnA2').classList.add('active');
-    }
-    calculate();
-}
-
-function selectMargin(margin, btnId) {
-    selectedMarginPercent = margin;
-    document.getElementById('btnWholesale').classList.remove('active');
-    document.getElementById('btnRetail').classList.remove('active');
-    document.getElementById('btnCustom').classList.remove('active');
-    document.getElementById(btnId).classList.add('active');
-    calculate();
-}
-
-function toggleAdvanced() {
-    const p = document.getElementById('advPanel');
-    p.style.display = p.style.display === 'block' ? 'none' : 'block';
-}
-
-function addVal(id, val) {
-    let el = document.getElementById(id);
-    let cur = parseFloat(el.value) || 0;
-    el.value = cur + val;
-    calculate();
-}
-
-function clearAll() {
-    document.getElementById('weight').value = 0;
-    document.getElementById('hours').value = 0;
-    document.getElementById('minutes').value = 0;
-    document.getElementById('extraCosts').value = 0;
-    document.getElementById('cadHours').value = 0;
-    calculate();
-}
-
-function calculate() {
-    // Inputs
-    const spoolPrice = parseFloat(document.getElementById('spoolPrice').value) || 0;
-    const weight = parseFloat(document.getElementById('weight').value) || 0;
-    const hours = parseFloat(document.getElementById('hours').value) || 0;
-    const minutes = parseFloat(document.getElementById('minutes').value) || 0;
-    const extraCosts = parseFloat(document.getElementById('extraCosts').value) || 0;
-    const cadHours = parseFloat(document.getElementById('cadHours').value) || 0;
-    const cadRate = parseFloat(document.getElementById('cadRate').value) || 0;
-
-    // Advanced parameters
-    const rentCost = parseFloat(document.getElementById('rentCost').value) || 0;
-    const payrollCost = parseFloat(document.getElementById('payrollCost').value) || 0;
-    const adsCost = parseFloat(document.getElementById('adsCost').value) || 0;
-    const wasteMargin = (parseFloat(document.getElementById('wasteMargin').value) || 15) / 100;
-    const spareCostPerHour = parseFloat(document.getElementById('spareCost').value) || 0.20;
-    const kwhRate = parseFloat(document.getElementById('kwhRate').value) || 0.05;
-    const powerWatts = (activeMachine === 'A1') ? 80 : 150;
-
-    // 1. Material Cost with waste/error buffer
-    const baseCostPerGram = spoolPrice / 1000;
-    const materialCost = weight * baseCostPerGram * (1 + wasteMargin);
-
-    // 2. Machine Depreciation per hour
-    // A1 Mini = $350 / 5000h = $0.07/h | A2L = $750 / 6000h = $0.125/h
-    const depreciationPerHour = (activeMachine === 'A1') ? (350 / 5000) : (750 / 6000);
-
-    // 3. Electricity Cost per hour
-    const kwhConsum = powerWatts / 1000;
-    const electricityCostPerHour = kwhConsum * kwhRate;
-
-    // 4. Direct Machine Operating Cost Total
-    const printTimeHours = hours + (minutes / 60);
-    const directMachineCostPerHour = depreciationPerHour + spareCostPerHour + electricityCostPerHour;
-    const directMachineTotal = printTimeHours * directMachineCostPerHour;
-
-    // 5. Enterprise Fixed Overhead Absorption
-    // Total monthly fixed OPEX = Rent + Payroll + Ads + Services ($50)
-    const totalMonthlyFixed = rentCost + payrollCost + adsCost + 50;
-    // Farm capacity assumption = 900 print hours / month across 3 machines
-    const overheadPerHour = totalMonthlyFixed / 900;
-    const overheadTotal = printTimeHours * overheadPerHour;
-
-    // 6. Total Enterprise Base Cost (Costo de Produccin Real Completo)
-    const baseProductionCost = materialCost + directMachineTotal + overheadTotal + extraCosts;
-
-    // 7. CAD Design Service
-    const cadTotal = cadHours * cadRate;
-
-    // 8. Net Enterprise Profit & Suggested Price
-    const calculatedPrice = (baseProductionCost / (1 - selectedMarginPercent)) + cadTotal;
-    const profitAmount = calculatedPrice - baseProductionCost;
-
-    // 9. Minimum Order Check ($6.00 USD)
-    let isMinApplied = false;
-    let finalPrice = calculatedPrice;
-
-    if (finalPrice < 6.00 && (weight > 0 || printTimeHours > 0)) {
-        finalPrice = 6.00;
-        isMinApplied = true;
-    }
-
-    // Display updates
-    document.getElementById('txtMat').innerText = '$' + materialCost.toFixed(2) + ' USD';
-    document.getElementById('txtMac').innerText = '$' + directMachineTotal.toFixed(2) + ' USD';
-    document.getElementById('txtFixed').innerText = '$' + overheadTotal.toFixed(2) + ' USD';
-    document.getElementById('txtExtra').innerText = '$' + extraCosts.toFixed(2) + ' USD';
-    document.getElementById('txtCad').innerText = '$' + cadTotal.toFixed(2) + ' USD';
-    document.getElementById('txtProfit').innerText = '$' + profitAmount.toFixed(2) + ' USD (' + Math.round(selectedMarginPercent*100) + '%)';
-    document.getElementById('txtTotal').innerText = '$' + finalPrice.toFixed(2);
-
-    document.getElementById('minNotice').style.display = isMinApplied ? 'block' : 'none';
-}
-
-calculate();
-</script>
-
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
