@@ -3,11 +3,10 @@
  * Módulo puro sin dependencias del DOM.
  */
 
-import { VOLUME_DISCOUNT_TIERS } from './presets.js';
+import { VOLUME_DISCOUNT_TIERS, getPieceTypeById } from './presets.js';
 
 /**
  * Convierte un valor a número finito respetando explícitamente el 0.
- * Evita el clásico bug de `parseFloat(x) || fallback` que ignora ceros reales.
  */
 export function num(value, fallback = 0) {
   if (value === '' || value === null || value === undefined || typeof value === 'boolean') {
@@ -43,7 +42,6 @@ export function getVolumeDiscountPct(quantity) {
  * comisiones, pedido mínimo y conversión dual BCV / Binance P2P.
  */
 export function calculateQuote(rawInput = {}) {
-  // Normalización estricta de entradas (respetando ceros explícitos)
   const quantity = Math.max(1, Math.floor(num(rawInput.quantity, 1)));
   const unitsPerPlate = Math.max(1, Math.floor(num(rawInput.unitsPerPlate, 1)));
 
@@ -68,27 +66,28 @@ export function calculateQuote(rawInput = {}) {
   const spareCostPerHour = Math.max(0, num(rawInput.spareCostPerHour, 0.14));
   const failureRatePct = clamp(num(rawInput.failureRatePct, 10), 0, 95);
 
-  const setupMinutes = Math.max(0, num(rawInput.setupMinutes, 10));
-  const postProcessMinutes = Math.max(0, num(rawInput.postProcessMinutes, 5));
-  const laborHourlyRate = Math.max(0, num(rawInput.laborHourlyRate, 8));
+  const setupMinutes = Math.max(0, num(rawInput.setupMinutes, 8));
+  const postProcessMinutes = Math.max(0, num(rawInput.postProcessMinutes, 6));
+  const laborHourlyRate = Math.max(0, num(rawInput.laborHourlyRate, 5));
   const cadHours = Math.max(0, num(rawInput.cadHours, 0));
   const cadRate = Math.max(0, num(rawInput.cadRate, 15));
 
-  const includeOverhead = rawInput.includeOverhead !== undefined ? Boolean(rawInput.includeOverhead) : true;
-  const rentCost = Math.max(0, num(rawInput.rentCost, 500));
-  const payrollCost = Math.max(0, num(rawInput.payrollCost, 300));
-  const adsCost = Math.max(0, num(rawInput.adsCost, 150));
-  const utilitiesCost = Math.max(0, num(rawInput.utilitiesCost, 50));
-  const printerCount = Math.max(1, num(rawInput.printerCount, 3));
-  const monthlyHoursPerPrinter = Math.max(1, num(rawInput.monthlyHoursPerPrinter, 300));
+  const includeOverhead = rawInput.includeOverhead !== undefined ? Boolean(rawInput.includeOverhead) : false;
+  const opexRecoveryMode = rawInput.opexRecoveryMode === 'markup' ? 'markup' : 'recovery';
+  const rentCost = Math.max(0, num(rawInput.rentCost, 0));
+  const payrollCost = Math.max(0, num(rawInput.payrollCost, 0));
+  const adsCost = Math.max(0, num(rawInput.adsCost, 20));
+  const utilitiesCost = Math.max(0, num(rawInput.utilitiesCost, 30));
+  const printerCount = Math.max(1, num(rawInput.printerCount, 1));
+  const monthlyHoursPerPrinter = Math.max(1, num(rawInput.monthlyHoursPerPrinter, 150));
 
   const hardwareCostUnit = Math.max(0, num(rawInput.hardwareCostUnit, 0));
   const packagingCostUnit = Math.max(0, num(rawInput.packagingCostUnit, 0));
   const shippingCostLot = Math.max(0, num(rawInput.shippingCostLot, 0));
 
   const pricingMode = rawInput.pricingMode === 'markup' ? 'markup' : 'margin';
-  const targetMarginPct = clamp(num(rawInput.targetMarginPct, 60), 0, 95);
-  const targetMarkup = clamp(num(rawInput.targetMarkup, 2.5), 1, 20);
+  const targetMarginPct = clamp(num(rawInput.targetMarginPct, 58), 0, 95);
+  const targetMarkup = clamp(num(rawInput.targetMarkup, 2.4), 1, 20);
 
   const autoVolumeDiscount = Boolean(rawInput.autoVolumeDiscount);
   const customDiscountPct = clamp(num(rawInput.customDiscountPct, 0), 0, 80);
@@ -100,30 +99,22 @@ export function calculateQuote(rawInput = {}) {
   const bcvRate = Math.max(0.01, num(rawInput.bcvRate, 896.12));
   const p2pRate = Math.max(0.01, num(rawInput.p2pRate, 1025.00));
 
-  // =========================================================================
   // PILAR 1: MATERIAL DIRECTO + PURGA AMS / CONSUMIBLES SLA
-  // =========================================================================
   const amsPlateWasteTotal = amsEnabled ? (amsSwaps * amsGramsPerSwap + amsTowerGrams) : 0;
   const amsWasteUnit = amsPlateWasteTotal / unitsPerPlate;
   const effectiveGramsUnit = modelGrams + amsWasteUnit;
   const materialCostUnit = ((effectiveGramsUnit / spoolWeight) * spoolPrice) + resinConsumablesUnit;
 
-  // =========================================================================
-  // PILAR 2: OPERACIÓN DE MÁQUINA (AMORTIZACIÓN + LUZ + REPUESTOS)
-  // =========================================================================
+  // PILAR 2: OPERACIÓN DE MÁQUINA
   const depreciationPerHr = printerPrice / printerLifespanHours;
   const electricityPerHr = (powerWatts / 1000) * kwhRate;
   const machineHourlyRate = depreciationPerHr + electricityPerHr + spareCostPerHour;
   const machineCostUnit = printHoursUnit * machineHourlyRate;
 
-  // =========================================================================
-  // PILAR 3: RESERVA DE RIESGO / FALLOS (SOBRE MATERIAL + MÁQUINA)
-  // =========================================================================
+  // PILAR 3: RESERVA DE RIESGO / FALLOS
   const failureBufferUnit = (materialCostUnit + machineCostUnit) * (failureRatePct / 100);
 
-  // =========================================================================
-  // PILAR 4: MANO DE OBRA DIRECTA (SETUP PRORRATEADO + POST-PROCESO) & CAD
-  // =========================================================================
+  // PILAR 4: MANO DE OBRA DIRECTA & CAD
   const setupCostLot = (setupMinutes / 60) * laborHourlyRate;
   const setupCostUnit = setupCostLot / quantity;
   const postProcessCostUnit = (postProcessMinutes / 60) * laborHourlyRate;
@@ -132,21 +123,17 @@ export function calculateQuote(rawInput = {}) {
   const cadCostLot = cadHours * cadRate;
   const cadCostUnit = cadCostLot / quantity;
 
-  // =========================================================================
-  // PILAR 5: COSTOS FIJOS DEL TALLER (OPEX TRANSPARENTE SIN CARGOS OCULTOS)
-  // =========================================================================
+  // PILAR 5: COSTOS FIJOS DEL TALLER (OPEX)
   const totalMonthlyOpex = rentCost + payrollCost + adsCost + utilitiesCost;
   const monthlyCapacityHours = printerCount * monthlyHoursPerPrinter;
   const overheadPerHour = includeOverhead ? (totalMonthlyOpex / monthlyCapacityHours) : 0;
   const overheadCostUnit = printHoursUnit * overheadPerHour;
 
-  // =========================================================================
   // PILAR 6: HERRAJES, EMPAQUE & ENVÍO
-  // =========================================================================
   const extrasCostUnit = hardwareCostUnit + packagingCostUnit;
   const shippingCostUnit = shippingCostLot / quantity;
 
-  // Totales por unidad y por lote
+  // Totales por lote
   const materialCostLot = materialCostUnit * quantity;
   const machineCostLot = machineCostUnit * quantity;
   const failureBufferLot = failureBufferUnit * quantity;
@@ -154,29 +141,31 @@ export function calculateQuote(rawInput = {}) {
   const overheadCostLot = overheadCostUnit * quantity;
   const extrasCostLot = extrasCostUnit * quantity;
 
-  // Costo base de manufactura (sin CAD ni envío)
-  const mfgBaseCostUnit =
+  // Costo directo sin OPEX fijo vs Costo Base Total con OPEX
+  const directMfgCostUnit =
     materialCostUnit +
     machineCostUnit +
     failureBufferUnit +
     laborCostUnit +
-    overheadCostUnit +
     extrasCostUnit;
+  const mfgBaseCostUnit = directMfgCostUnit + overheadCostUnit;
   const mfgBaseCostLot = mfgBaseCostUnit * quantity;
 
-  // Costo base total de producción + envío (el CAD se factura como servicio profesional aparte)
   const productionWithShippingLot = mfgBaseCostLot + shippingCostLot;
   const totalBaseCostLot = mfgBaseCostLot + cadCostLot + shippingCostLot;
 
-  // =========================================================================
-  // PRICING COMERCIAL (MARGEN O MARKUP) + DESCUENTO LOTE + URGENCIA + COMISIÓN
-  // =========================================================================
+  // PRICING COMERCIAL:
+  // 'recovery' recupera 100% del OPEX (1x) evitando multiplicar alquiler por 3x en piezas largas.
+  // 'markup' aplica el margen/markup también sobre el OPEX.
+  const marginableBaseUnit = opexRecoveryMode === 'recovery' ? directMfgCostUnit : mfgBaseCostUnit;
+  const passThroughOpexUnit = opexRecoveryMode === 'recovery' ? overheadCostUnit : 0;
+
   let mfgRetailUnit = 0;
   if (pricingMode === 'margin') {
     const marginDecimal = targetMarginPct / 100;
-    mfgRetailUnit = mfgBaseCostUnit / (1 - marginDecimal);
+    mfgRetailUnit = (marginableBaseUnit / (1 - marginDecimal)) + passThroughOpexUnit;
   } else {
-    mfgRetailUnit = mfgBaseCostUnit * targetMarkup;
+    mfgRetailUnit = (marginableBaseUnit * targetMarkup) + passThroughOpexUnit;
   }
 
   const appliedDiscountPct = autoVolumeDiscount
@@ -194,9 +183,7 @@ export function calculateQuote(rawInput = {}) {
   const feeDecimal = platformFeePct / 100;
   const calculatedCashLot = preFeeTotalLot / (1 - feeDecimal);
 
-  // =========================================================================
-  // PEDIDO MÍNIMO Y RECÁLCULO HONESTO DE UTILIDAD NETA
-  // =========================================================================
+  // PEDIDO MÍNIMO Y RECÁLCULO HONESTO
   const hasActiveWork =
     modelGrams > 0 ||
     printHoursUnit > 0 ||
@@ -210,10 +197,9 @@ export function calculateQuote(rawInput = {}) {
   const realPlatformFeeLot = finalCashLot * feeDecimal;
   const netRevenueLot = finalCashLot - realPlatformFeeLot;
 
-  // Utilidad neta pura de manufactura (descontando costos, envío, comisión y servicio CAD)
+  // Utilidad neta siempre descuenta TODO (directos + OPEX + CAD + envío + comisión)
   const netProfitLot = netRevenueLot - totalBaseCostLot;
   const netProfitUnit = netProfitLot / quantity;
-  // Ingreso neto combinado para el taller (utilidad manufactura + honorarios CAD)
   const totalTakeHomeLot = netRevenueLot - productionWithShippingLot;
 
   const realMarginPct = finalCashLot > 0 ? (netProfitLot / finalCashLot) * 100 : 0;
@@ -225,9 +211,7 @@ export function calculateQuote(rawInput = {}) {
   const totalPrintHoursLot = printHoursUnit * quantity;
   const profitPerMachineHour = totalPrintHoursLot > 0 ? netProfitLot / totalPrintHoursLot : 0;
 
-  // =========================================================================
-  // MOTOR CAMBIARIO DUAL VENEZUELA (ESCUDO ANTI-ARBITRAJE BCV vs BINANCE P2P)
-  // =========================================================================
+  // MOTOR CAMBIARIO DUAL VENEZUELA
   const spreadPct = ((p2pRate / bcvRate) - 1) * 100;
   const bcvMultiplier = dualCurrencyEnabled && p2pRate > bcvRate ? (p2pRate / bcvRate) : 1;
 
@@ -240,7 +224,6 @@ export function calculateQuote(rawInput = {}) {
   const cashSavingsUsdLot = Math.max(0, finalBcvUsdLot - finalCashLot);
   const cashSavingsPct = finalBcvUsdLot > 0 ? (cashSavingsUsdLot / finalBcvUsdLot) * 100 : 0;
 
-  // Telemetría de producción
   const totalGramsLot = effectiveGramsUnit * quantity;
   const totalAmsWasteLot = amsWasteUnit * quantity;
   const spoolsRequired = totalGramsLot / spoolWeight;
@@ -251,7 +234,6 @@ export function calculateQuote(rawInput = {}) {
     unitsPerPlate,
     hasActiveWork,
 
-    // Desglose por unidad
     unit: {
       effectiveGrams: effectiveGramsUnit,
       amsWasteGrams: amsWasteUnit,
@@ -272,7 +254,6 @@ export function calculateQuote(rawInput = {}) {
       netProfit: netProfitUnit
     },
 
-    // Desglose por lote completo
     lot: {
       totalGrams: totalGramsLot,
       totalAmsWasteGrams: totalAmsWasteLot,
@@ -303,7 +284,6 @@ export function calculateQuote(rawInput = {}) {
       cashSavingsUsd: cashSavingsUsdLot
     },
 
-    // Tasas y métricas unitarias de máquina / taller
     rates: {
       depreciationPerHr,
       electricityPerHr,
@@ -327,6 +307,92 @@ export function calculateQuote(rawInput = {}) {
 
     isMinApplied,
     minOrderUsd
+  };
+}
+
+/**
+ * Recomendador Inteligente de Márgenes según tipo de pieza, duración,
+ * volumen del lote y complejidad del material.
+ */
+export function recommendMargin(rawInput = {}, currentQuote = null) {
+  const pieceType = getPieceTypeById(rawInput.pieceTypeId);
+  const quote = currentQuote || calculateQuote(rawInput);
+
+  const quantity = Math.max(1, Math.floor(num(rawInput.quantity, 1)));
+  const printHoursUnit = Math.max(0, num(rawInput.hours, 2)) + (Math.max(0, num(rawInput.minutes, 30)) / 60);
+  const filamentId = rawInput.filamentId || 'pla_basic';
+
+  let recommended = pieceType.idealMargin;
+  let minPct = pieceType.minMargin;
+  let maxPct = pieceType.maxMargin;
+  const reasons = [];
+
+  // 1. Ajuste por impresiones largas (evita que piezas pasivas de 8-24h se disparen)
+  if (printHoursUnit > 4) {
+    const durationDrop = Math.min(14, Math.round((printHoursUnit - 4) * 1.1));
+    recommended -= durationDrop;
+    maxPct -= Math.round(durationDrop * 0.5);
+    reasons.push(`ajuste -${durationDrop}% por impresión de ${printHoursUnit.toFixed(1)}h`);
+  }
+
+  // 2. Ajuste por volumen de lote
+  if (quantity >= 50) {
+    recommended -= 6;
+    reasons.push('escala lote 50+ uds');
+  } else if (quantity >= 15) {
+    recommended -= 3;
+    reasons.push('escala lote 15+ uds');
+  }
+
+  // 3. Prima por material técnico
+  if (['cf_pro', 'asa_uv', 'tpu_95a', 'sla_resin'].includes(filamentId)) {
+    recommended += 4;
+    reasons.push('prima material técnico');
+  }
+
+  recommended = clamp(Math.round(recommended), Math.max(25, minPct - 6), 78);
+  minPct = clamp(minPct, 20, recommended);
+  maxPct = clamp(Math.max(maxPct, recommended + 4), recommended, 82);
+
+  const suggestedQuote = calculateQuote({
+    ...rawInput,
+    pricingMode: 'margin',
+    targetMarginPct: recommended
+  });
+
+  // Diagnóstico de salud comercial de la cotización actual
+  let status = 'optimal';
+  let statusLabel = 'Precio Óptimo';
+
+  if (quote.hasActiveWork) {
+    if (quote.lot.netProfit < 0 || quote.rates.realMarginPct < Math.max(18, minPct - 8)) {
+      status = 'underpriced';
+      statusLabel = 'Margen Bajo';
+    } else if (
+      !quote.isMinApplied &&
+      (quote.lot.cashPrice > suggestedQuote.lot.cashPrice * 1.22 ||
+        (rawInput.pricingMode === 'margin' && num(rawInput.targetMarginPct, 58) > maxPct + 4))
+    ) {
+      status = 'overpriced';
+      statusLabel = 'Precio Alto';
+    }
+  }
+
+  const reasonText = reasons.length > 0
+    ? `${pieceType.shortName} (${reasons.join(', ')})`
+    : `${pieceType.name} — banda comercial ${minPct}%–${maxPct}%`;
+
+  return {
+    pieceType,
+    recommendedPct: recommended,
+    minPct,
+    maxPct,
+    suggestedCashLot: suggestedQuote.lot.cashPrice,
+    suggestedCashUnit: suggestedQuote.unit.cashPrice,
+    suggestedVesLot: suggestedQuote.lot.vesPrice,
+    status,
+    statusLabel,
+    reason: reasonText
   };
 }
 

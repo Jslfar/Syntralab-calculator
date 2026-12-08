@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#090A0F">
   <title>SYNTRA CALC PRO — Calculadora Profesional de Impresión 3D</title>
-  <meta name="description" content="Calculadora profesional de manufactura 3D con análisis G-code/3MF/STL, purga AMS, estructura de 6 pilares de costo y precios duales BCV/USDT.">
+  <meta name="description" content="Calculadora simplificada y profesional de impresión 3D: recomendador de márgenes por tipo de pieza, análisis G-code/3MF/STL y precios duales BCV/USDT.">
 
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -18,10 +18,10 @@
 </head>
 <body>
 
-  <!-- TOP TELEMETRY BAR (BCV + BINANCE P2P + MODO VENEZUELA) -->
-  <div class="telemetry-bar">
-    <div class="telemetry-inner">
-      <div class="telemetry-rates">
+  <!-- FX TELEMETRY BAR (VISIBLE EN DESKTOP / DESPLEGABLE EN MÓVIL) -->
+  <div class="fx-drawer" id="fxBarDrawer">
+    <div class="fx-inner">
+      <div class="fx-rates">
         <div class="rate-pill">
           <span class="amber-dot" title="Tasa sincronizada"></span>
           <label for="calc-bcv">BCV</label>
@@ -30,244 +30,139 @@
         </div>
 
         <div class="rate-pill p2p">
-          <label for="calc-p2p">Binance P2P</label>
+          <label for="calc-p2p">P2P</label>
           <input type="number" id="calc-p2p" step="0.01" min="0.01" value="1025.00" aria-label="Tasa Binance P2P USDT">
           <span class="mono" style="color:var(--text-dim)">Bs</span>
         </div>
 
         <span class="spread-badge tnum" id="spreadBadge">Brecha: +14.4%</span>
 
-        <button type="button" class="icon-btn" id="btnRefreshRates" title="Sincronizar tasas BCV y P2P en vivo">
-          ↻ Sync Tasas
-        </button>
-        <span id="rateStatusText" style="color:var(--text-dim); font-size:11px;">Referencia inicial</span>
+        <button type="button" class="icon-btn" id="btnRefreshRates" title="Sincronizar tasas en vivo">↻ Sync</button>
+        <span id="rateStatusText" style="color:var(--text-dim); font-size:11px;">Referencia</span>
       </div>
 
-      <div class="telemetry-actions">
-        <label class="switch-pill" title="Activa precios duales BCV vs Divisa Limpia para proteger tu reposición">
+      <div class="fx-actions">
+        <label class="switch-pill">
           <input type="checkbox" id="dualCurrencyEnabled" checked>
           <span>🇻🇪 Modo Dual BCV / USDT</span>
         </label>
         <button type="button" class="icon-btn" id="btnOpenHistory">📜 Historial (<span id="historyCount">0</span>)</button>
-        <button type="button" class="icon-btn" id="btnOpenSettings">⚙️ Taller / JSON</button>
+        <button type="button" class="icon-btn" id="btnOpenSettings">⚙️ Taller</button>
       </div>
     </div>
   </div>
 
-  <!-- STICKY APP HEADER -->
+  <!-- SLIM STICKY HEADER -->
   <header class="app-header">
     <div class="header-inner">
       <a href="#top" class="brand-lockup" id="top">
         <img src="assets/syntra-logo.png" alt="Syntra Logo" class="brand-logo">
         <div class="brand-text">
           <span class="brand-title">SYNTRA</span>
-          <span class="brand-sub">CALC PRO &bull; MFG SUITE</span>
+          <span class="brand-sub">CALC PRO</span>
         </div>
       </a>
 
-      <div class="workshop-switcher" role="group" aria-label="Perfil del taller">
-        <button type="button" class="ws-btn" data-profile="maker">🏠 Maker Casa</button>
-        <button type="button" class="ws-btn active" data-profile="pro">🏭 Taller Pro</button>
-        <button type="button" class="ws-btn" data-profile="farm">⚡ Granja 3D</button>
-      </div>
-
-      <div class="header-right">
-        <button type="button" class="cart-pill-btn" id="btnScrollCart">
-          <span>📋 Proyecto</span>
+      <div class="header-actions">
+        <button type="button" class="fx-toggle-chip" id="btnToggleFxDrawer" title="Editar tasas BCV / P2P">
+          <span id="fxChipLabel">BCV 896 • P2P 1025</span> ▾
+        </button>
+        <button type="button" class="cart-pill-btn" id="btnScrollCart" title="Ver proyecto">
+          <span>📋</span>
           <span class="cart-count-badge tnum" id="headerCartCount">0</span>
         </button>
+        <button type="button" class="icon-btn" id="btnHeaderSettings" title="Historial y Taller">⚙️</button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN 2-COLUMN WORKSTATION -->
+  <!-- MAIN WORKSTATION -->
   <main class="workspace-container">
 
-    <!-- LEFT COLUMN: 5 STRUCTURAL COST PILLARS + FILE ANALYZER -->
+    <!-- LEFT COLUMN: 1 CORE FAST CARD + 4 COLLAPSED ACCORDIONS -->
     <section class="inputs-column">
 
-      <!-- SMART DROPZONE (.GCODE / .3MF / .STL) -->
-      <div class="dropzone-card" id="dropzone" tabindex="0" role="button" aria-label="Subir archivo .gcode, .3mf o .stl">
-        <input type="file" id="modelFileInput" accept=".gcode,.gco,.g,.3mf,.stl" hidden>
-        <div class="dropzone-info">
-          <div class="dropzone-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
+      <!-- CORE CARD: COTIZACIÓN RÁPIDA -->
+      <article class="card" id="coreDropCard">
+
+        <!-- 1. TIPO DE PIEZA (RECOMENDADOR DE MARGEN) -->
+        <div class="section-label-row">
+          <span class="section-label">1. Tipo de Pieza (Ajusta margen ideal)</span>
+          <span class="field-hint" id="pieceTypeHint">Repuesto / Funcional</span>
+        </div>
+        <div class="piece-type-grid" id="pieceTypeGrid"></div>
+
+        <!-- 2. ANALIZADOR COMPACTO DE ARCHIVOS -->
+        <div class="file-bar" id="dropzone" tabindex="0" role="button" aria-label="Subir archivo .gcode, .3mf o .stl">
+          <input type="file" id="modelFileInput" accept=".gcode,.gco,.g,.3mf,.stl" hidden>
+          <div class="file-bar-left">
+            <span style="color:var(--accent-amber);">📂</span>
+            <span>Subir <strong>.gcode / .3mf / .stl</strong> <span class="field-hint">(auto-rellena g y tiempo)</span></span>
           </div>
-          <div>
-            <div class="dropzone-title">Analizador Instantáneo .GCODE / .3MF / .STL</div>
-            <div class="dropzone-sub">Arrastra tu laminado de Bambu Studio, OrcaSlicer, PrusaSlicer o Cura (100% local)</div>
+          <div class="file-bar-right" onclick="event.stopPropagation()">
+            <div class="infill-mini" title="Relleno % para STL">
+              <span>STL</span>
+              <input type="number" id="stlInfill" value="20" min="5" max="100" step="5">
+              <span>%</span>
+            </div>
+            <button type="button" class="icon-btn" id="btnSelectFile">Elegir</button>
           </div>
         </div>
-
-        <div class="dropzone-controls" onclick="event.stopPropagation()">
-          <div class="infill-mini" title="Relleno % usado solo al estimar archivos .STL crudos">
-            <span>Infill STL</span>
-            <input type="number" id="stlInfill" value="20" min="5" max="100" step="5">
-            <span>%</span>
-          </div>
-          <button type="button" class="icon-btn" id="btnSelectFile">📂 Elegir Archivo</button>
-        </div>
-
         <div class="parsed-banner" id="parsedBanner"></div>
-      </div>
 
-      <!-- CARD 01: PIEZA, MATERIAL & PURGA AMS -->
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="step-num">01</span>
-            <h2 class="card-title">Pieza, Material &amp; Purga AMS</h2>
-          </div>
-          <span class="card-badge tnum" id="badgeMatCost">$0.00</span>
-        </div>
-
+        <!-- 3. DATOS ESENCIALES DE PRODUCCIÓN -->
         <div class="grid-2">
           <div class="field span-2">
-            <label for="partName">Nombre de la Pieza / Proyecto</label>
-            <input type="text" id="partName" class="input-control" value="Soporte Técnico Personalizado" placeholder="Ej. Llavero Corporativo, Carcasa Sensor">
-          </div>
-
-          <div class="field">
-            <label for="quantity">Cantidad de Piezas (Lote)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="quantity" class="input-control num-input" value="1" min="1" step="1">
-              <span class="unit-tag">uds</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="unitsPerPlate">Piezas por Cama (Placa)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="unitsPerPlate" class="input-control num-input" value="1" min="1" step="1">
-              <span class="unit-tag">u/cama</span>
-            </div>
-          </div>
-
-          <div class="field span-2">
             <label for="filamentPreset">
-              <span>Catálogo Syntra Supply / Material</span>
-              <span class="toggle-label" style="font-size:11px;">
+              <span>Material / Filamento</span>
+              <label class="toggle-label" style="font-size:11px;">
                 <input type="checkbox" id="useCashSpoolBasis" checked>
-                <span>Usar costo bobina Cash/USDT</span>
-              </span>
+                <span>Costo bobina Cash</span>
+              </label>
             </label>
             <select id="filamentPreset" class="select-control"></select>
-            <span class="field-hint" id="filamentNotesHint"></span>
           </div>
 
           <div class="field">
-            <label for="spoolPrice">Costo Carrete / Botella ($/kg o L)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="spoolPrice" class="input-control num-input" value="18.00" min="0" step="0.5">
-              <span class="unit-tag">USD</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="spoolWeight">Contenido Bobina (g o mL)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="spoolWeight" class="input-control num-input" value="1000" min="1" step="50">
-              <span class="unit-tag" id="weightUnitTag">g</span>
-            </div>
-          </div>
-
-          <div class="field span-2">
-            <label for="modelGrams">
-              <span>Material Neto por Pieza (<span id="modelWeightLabel">gramos</span>)</span>
-              <span class="field-hint">Según Bambu Studio / Orca / Cura</span>
-            </label>
+            <label for="modelGrams"><span>Peso (<span id="modelWeightLabel">gramos</span>)</span></label>
             <div class="input-wrap has-unit">
               <input type="number" id="modelGrams" class="input-control num-input" value="85" min="0" step="1">
               <span class="unit-tag" id="modelGramUnit">g</span>
             </div>
             <div class="chip-row">
-              <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="10">+10g</button>
               <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="25">+25g</button>
               <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="50">+50g</button>
               <button type="button" class="chip-btn" data-add-target="modelGrams" data-add-val="100">+100g</button>
             </div>
           </div>
-        </div>
 
-        <!-- AMS / MULTI-MATERIAL SUB-PANEL -->
-        <div class="sub-panel">
-          <div class="sub-panel-header" id="amsHeaderToggle">
-            <label class="toggle-label" onclick="event.stopPropagation()">
-              <input type="checkbox" id="amsEnabled">
-              <span>🎨 Multicolor / Purga AMS (Torre + Poop)</span>
-            </label>
-            <span class="field-hint tnum" id="amsWastePreview">+0.0g/ud</span>
-          </div>
-          <div class="sub-panel-body collapsed" id="amsBody">
-            <div class="grid-3">
-              <div class="field">
-                <label for="amsSwaps">Cambios de Color</label>
-                <input type="number" id="amsSwaps" class="input-control num-input" value="25" min="0" step="1">
-              </div>
-              <div class="field">
-                <label for="amsGramsPerSwap">Purga / Cambio (g)</label>
-                <input type="number" id="amsGramsPerSwap" class="input-control num-input" value="0.80" min="0" step="0.1">
-              </div>
-              <div class="field">
-                <label for="amsTowerGrams">Torre Limpieza (g)</label>
-                <input type="number" id="amsTowerGrams" class="input-control num-input" value="12" min="0" step="1">
-              </div>
-            </div>
-            <span class="field-hint" style="display:block; margin-top:6px;">
-              El desperdicio de purga y torre se divide automáticamente entre las piezas por cama.
-            </span>
-          </div>
-        </div>
-
-        <!-- SLA CONSUMABLES (VISIBLE ONLY FOR RESIN) -->
-        <div class="sub-panel" id="slaPanel" style="display:none;">
           <div class="field">
-            <label for="resinConsumablesUnit">Consumibles SLA por pieza (Alcohol IPA, guantes, FEP, curado)</label>
+            <label for="quantity">Cantidad (Lote)</label>
             <div class="input-wrap has-unit">
-              <input type="number" id="resinConsumablesUnit" class="input-control num-input" value="0.60" min="0" step="0.1">
-              <span class="unit-tag">USD</span>
+              <input type="number" id="quantity" class="input-control num-input" value="1" min="1" step="1">
+              <span class="unit-tag">uds</span>
             </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- CARD 02: IMPRESORA, TIEMPO & RIESGO DE FALLO -->
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="step-num">02</span>
-            <h2 class="card-title">Impresora, Tiempo &amp; Riesgo de Fallo</h2>
-          </div>
-          <span class="card-badge tnum" id="badgeMachCost">$0.00</span>
-        </div>
-
-        <div class="grid-2">
-          <div class="field span-2">
-            <label for="printerPreset">
-              <span>Impresora Asignada</span>
-              <span class="mono" style="color:var(--accent-amber-bright);" id="machineRateBadge">$0.31 / h real</span>
-            </label>
-            <select id="printerPreset" class="select-control"></select>
+            <div class="chip-row">
+              <button type="button" class="chip-btn qty-chip" data-set-qty="1">1</button>
+              <button type="button" class="chip-btn qty-chip" data-set-qty="10">10</button>
+              <button type="button" class="chip-btn qty-chip" data-set-qty="50">50</button>
+            </div>
           </div>
 
           <div class="field">
-            <label for="hours">Horas por Pieza</label>
+            <label for="hours">Horas Impresión</label>
             <div class="input-wrap has-unit">
               <input type="number" id="hours" class="input-control num-input" value="2" min="0" step="1">
               <span class="unit-tag">hrs</span>
             </div>
             <div class="chip-row">
               <button type="button" class="chip-btn" data-add-target="hours" data-add-val="1">+1h</button>
-              <button type="button" class="chip-btn" data-add-target="hours" data-add-val="3">+3h</button>
+              <button type="button" class="chip-btn" data-add-target="hours" data-add-val="4">+4h</button>
             </div>
           </div>
 
           <div class="field">
-            <label for="minutes">Minutos (Rollover automático)</label>
+            <label for="minutes">Minutos</label>
             <div class="input-wrap has-unit">
               <input type="number" id="minutes" class="input-control num-input" value="30" min="0" max="59" step="1">
               <span class="unit-tag">min</span>
@@ -277,325 +172,337 @@
               <button type="button" class="chip-btn" data-add-min="30">+30m</button>
             </div>
           </div>
+        </div>
 
-          <div class="field span-2">
-            <label for="failureRatePct">
-              <span>Reserva por Fallos / Merma (% sobre Material + Máquina)</span>
-              <span class="field-hint">Cubre atascos, cortes de luz o warping</span>
-            </label>
+        <!-- 4. RECOMENDADOR INTELIGENTE DE MARGEN -->
+        <div class="advisor-box status-optimal" id="marginAdvisorCard">
+          <div class="advisor-info">
+            <div class="advisor-top">
+              <span class="advisor-pill" id="advisorStatusPill">Óptimo</span>
+              <span class="advisor-title tnum" id="advisorTitle">Margen sugerido: 58%</span>
+            </div>
+            <div class="advisor-desc tnum" id="advisorDesc">Repuesto / Funcional — banda 48%–70%</div>
+          </div>
+          <button type="button" class="btn-apply-rec" id="btnApplyRecommended">Aplicar 58%</button>
+        </div>
+
+        <!-- 5. CONTROL DE MARGEN / MARKUP -->
+        <div class="margin-bar-wrap">
+          <div class="section-label-row" style="margin-bottom:6px;">
+            <span class="section-label" id="marginModeLabel">Margen Comercial (%)</span>
+            <button type="button" class="link-toggle" id="btnTogglePricingMode">Cambiar a Markup (×)</button>
+          </div>
+
+          <div id="marginControlsWrap">
+            <div class="seg-group" style="margin-bottom:8px;">
+              <button type="button" class="seg-btn margin-tier-btn" id="btnTierEco">Económico</button>
+              <button type="button" class="seg-btn margin-tier-btn active" id="btnTierIdeal">Recomendado</button>
+              <button type="button" class="seg-btn margin-tier-btn" id="btnTierPrem">Premium</button>
+            </div>
             <div class="grid-2" style="align-items:center;">
-              <div class="chip-row" style="margin-top:0;">
-                <button type="button" class="chip-btn failure-chip" data-failure="5">5%</button>
-                <button type="button" class="chip-btn failure-chip active" data-failure="10">10%</button>
-                <button type="button" class="chip-btn failure-chip" data-failure="15">15%</button>
-                <button type="button" class="chip-btn failure-chip" data-failure="25">25%</button>
-              </div>
+              <input type="range" id="marginSlider" class="range-slider" min="15" max="85" step="1" value="58" aria-label="Deslizador margen">
               <div class="input-wrap has-unit">
-                <input type="number" id="failureRatePct" class="input-control num-input" value="10" min="0" max="95" step="1">
+                <input type="number" id="targetMarginPct" class="input-control num-input" value="58" min="0" max="95" step="1">
                 <span class="unit-tag">%</span>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="sub-panel">
-          <div class="sub-panel-header" id="printerSpecsToggle">
-            <span class="sub-panel-title">🔧 Parámetros Técnicos de Máquina (Amortización + Luz + Desgaste)</span>
-            <span class="field-hint">Editar ▾</span>
-          </div>
-          <div class="sub-panel-body collapsed" id="printerSpecsBody">
-            <div class="grid-3">
-              <div class="field">
-                <label for="printerPrice">Valor Equipo ($)</label>
-                <input type="number" id="printerPrice" class="input-control num-input" value="950" min="0" step="25">
-              </div>
-              <div class="field">
-                <label for="printerLifespanHours">Vida Útil (h)</label>
-                <input type="number" id="printerLifespanHours" class="input-control num-input" value="6000" min="100" step="500">
-              </div>
-              <div class="field">
-                <label for="powerWatts">Consumo (W)</label>
-                <input type="number" id="powerWatts" class="input-control num-input" value="150" min="0" step="10">
-              </div>
-              <div class="field">
-                <label for="kwhRate">Tarifa Luz ($/kWh)</label>
-                <input type="number" id="kwhRate" class="input-control num-input" value="0.05" min="0" step="0.01">
-              </div>
-              <div class="field">
-                <label for="spareCostPerHour">Desgaste/Boq. ($/h)</label>
-                <input type="number" id="spareCostPerHour" class="input-control num-input" value="0.14" min="0" step="0.02">
-              </div>
-              <div class="field">
-                <label>Desglose / h</label>
-                <div class="input-control mono" id="machineBreakdownMini" style="font-size:11px; color:var(--chrome-silver); text-align:center;">
-                  --
-                </div>
+          <div id="markupControlsWrap" style="display:none;">
+            <div class="grid-2" style="align-items:center;">
+              <input type="range" id="markupSlider" class="range-slider" min="1.2" max="8.0" step="0.1" value="2.4" aria-label="Deslizador markup">
+              <div class="input-wrap has-unit">
+                <input type="number" id="targetMarkup" class="input-control num-input" value="2.4" min="1" max="20" step="0.1">
+                <span class="unit-tag">×</span>
               </div>
             </div>
           </div>
         </div>
       </article>
 
-      <!-- CARD 03: MANO DE OBRA, POST-PROCESO & DISEÑO CAD -->
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="step-num">03</span>
-            <h2 class="card-title">Mano de Obra, Post-Proceso &amp; CAD</h2>
-          </div>
-          <span class="card-badge tnum" id="badgeLaborCost">$0.00</span>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label for="setupMinutes">Setup / Laminado (Lote)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="setupMinutes" class="input-control num-input" value="10" min="0" step="5">
-              <span class="unit-tag">min</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="postProcessMinutes">Post-Proceso (x Pieza)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="postProcessMinutes" class="input-control num-input" value="5" min="0" step="5">
-              <span class="unit-tag">min</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="laborHourlyRate">Tarifa Operador ($/h)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="laborHourlyRate" class="input-control num-input" value="8.00" min="0" step="1">
-              <span class="unit-tag">$/h</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:12px;">
-          <div class="field">
-            <label for="cadHours">Horas Diseño CAD / Modelado 3D (Lote)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="cadHours" class="input-control num-input" value="0" min="0" step="0.5">
-              <span class="unit-tag">hrs</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="cadRate">Tarifa Diseño CAD ($/h)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="cadRate" class="input-control num-input" value="15.00" min="0" step="1">
-              <span class="unit-tag">$/h</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- CARD 04: MARGEN, HERRAJES, URGENCIA & COMISIONES -->
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="step-num">04</span>
-            <h2 class="card-title">Margen, Herrajes, Urgencia &amp; Comisiones</h2>
-          </div>
-          <span class="card-badge tnum" id="badgeMarkupInfo">Margen 60%</span>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:12px;">
-          <div class="field">
-            <label>Modo de Rentabilidad</label>
-            <div class="seg-group">
-              <button type="button" class="seg-btn active" data-pricing-mode="margin">Margen Bruto %</button>
-              <button type="button" class="seg-btn" data-pricing-mode="markup">Markup (×)</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="rushSurchargePct">Prioridad / Urgencia</label>
-            <select id="rushSurchargePct" class="select-control">
-              <option value="0">Normal 48-72h (0%)</option>
-              <option value="25">Urgente 24h (+25%)</option>
-              <option value="45">Express Hoy (+45%)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="marginControlsWrap">
-          <div class="seg-group" style="margin-bottom:10px;">
-            <button type="button" class="seg-btn margin-preset" data-margin="35">🏭 Mayor 35%</button>
-            <button type="button" class="seg-btn margin-preset active" data-margin="60">🛍️ Detal 60%</button>
-            <button type="button" class="seg-btn margin-preset" data-margin="75">👑 VIP 75%</button>
-          </div>
-          <div class="grid-2" style="align-items:center;">
-            <input type="range" id="marginSlider" class="range-slider" min="10" max="88" step="1" value="60" aria-label="Deslizador margen">
-            <div class="input-wrap has-unit">
-              <input type="number" id="targetMarginPct" class="input-control num-input" value="60" min="0" max="95" step="1">
-              <span class="unit-tag">%</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="markupControlsWrap" style="display:none;">
-          <div class="grid-2" style="align-items:center;">
-            <input type="range" id="markupSlider" class="range-slider" min="1.2" max="8.0" step="0.1" value="2.5" aria-label="Deslizador markup">
-            <div class="input-wrap has-unit">
-              <input type="number" id="targetMarkup" class="input-control num-input" value="2.5" min="1" max="20" step="0.1">
-              <span class="unit-tag">×</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-top:12px;">
-          <div class="field">
-            <label for="hardwareCostUnit">Herrajes/Imanes (x Ud)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="hardwareCostUnit" class="input-control num-input" value="0.00" min="0" step="0.1">
-              <span class="unit-tag">$</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="packagingCostUnit">Empaque (x Ud)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="packagingCostUnit" class="input-control num-input" value="0.00" min="0" step="0.1">
-              <span class="unit-tag">$</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="shippingCostLot">Delivery / Envío (Lote)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="shippingCostLot" class="input-control num-input" value="0.00" min="0" step="0.5">
-              <span class="unit-tag">$</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-top:12px; align-items:end;">
-          <div class="field">
-            <label for="platformFeePct">Comisión Canal / Afiliado</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="platformFeePct" class="input-control num-input" value="0" min="0" max="60" step="0.5">
-              <span class="unit-tag">%</span>
-            </div>
-            <div class="chip-row">
-              <button type="button" class="chip-btn fee-chip active" data-fee="0">0%</button>
-              <button type="button" class="chip-btn fee-chip" data-fee="8">8% Afil.</button>
-              <button type="button" class="chip-btn fee-chip" data-fee="11">11% ML</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="minOrderUsd">Pedido Mínimo ($)</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="minOrderUsd" class="input-control num-input" value="6.00" min="0" step="0.5">
-              <span class="unit-tag">USD</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="customDiscountPct">
-              <span>Desc. Lote %</span>
-              <label class="toggle-label" style="font-size:10.5px;">
-                <input type="checkbox" id="autoVolumeDiscount" checked>
-                <span>Auto</span>
-              </label>
+      <!-- ACCORDION 1: MULTICOLOR / PURGA AMS Y CAMA -->
+      <div class="acc-card" id="accAms">
+        <button type="button" class="acc-header" data-acc="accAms">
+          <span class="acc-title">🎨 Multicolor / Purga AMS y Cama</span>
+          <span class="acc-meta"><span id="amsSummaryPill">Inactivo</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="grid-2" style="margin-bottom:10px; align-items:center;">
+            <label class="toggle-label">
+              <input type="checkbox" id="amsEnabled">
+              <span>Activar Purga AMS / Torre</span>
             </label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="customDiscountPct" class="input-control num-input" value="0" min="0" max="80" step="1">
-              <span class="unit-tag">%</span>
+            <div class="field">
+              <label for="unitsPerPlate">Piezas por Cama</label>
+              <input type="number" id="unitsPerPlate" class="input-control num-input" value="1" min="1" step="1">
             </div>
           </div>
-        </div>
-      </article>
-
-      <!-- CARD 05: ESTRUCTURA FIJA DEL TALLER (OPEX TRANSPARENTE) -->
-      <article class="card">
-        <div class="card-header" id="opexHeaderToggle" style="cursor:pointer; margin-bottom:0; border-bottom:none; padding-bottom:0;">
-          <div class="card-title-wrap">
-            <span class="step-num">05</span>
-            <h2 class="card-title">Estructura Fija del Taller (OPEX)</h2>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <label class="toggle-label" onclick="event.stopPropagation()">
-              <input type="checkbox" id="includeOverhead" checked>
-              <span>Incluir OPEX</span>
-            </label>
-            <span class="card-badge tnum" id="badgeOpexRate">$1.11 / h</span>
-          </div>
-        </div>
-
-        <div class="sub-panel-body collapsed" id="opexBody">
           <div class="grid-3">
             <div class="field">
-              <label for="rentCost">Alquiler Mensual ($)</label>
-              <input type="number" id="rentCost" class="input-control num-input" value="500" min="0" step="10">
+              <label for="amsSwaps">Cambios Color</label>
+              <input type="number" id="amsSwaps" class="input-control num-input" value="25" min="0" step="1">
             </div>
             <div class="field">
-              <label for="payrollCost">Nómina Mensual ($)</label>
-              <input type="number" id="payrollCost" class="input-control num-input" value="300" min="0" step="10">
+              <label for="amsGramsPerSwap">Purga/Cambio (g)</label>
+              <input type="number" id="amsGramsPerSwap" class="input-control num-input" value="0.80" min="0" step="0.1">
             </div>
             <div class="field">
-              <label for="adsCost">Marketing &amp; Ads ($)</label>
-              <input type="number" id="adsCost" class="input-control num-input" value="150" min="0" step="10">
-            </div>
-            <div class="field">
-              <label for="utilitiesCost">Internet &amp; Servicios ($)</label>
-              <input type="number" id="utilitiesCost" class="input-control num-input" value="50" min="0" step="10">
-            </div>
-            <div class="field">
-              <label for="printerCount">Impresoras Activas</label>
-              <input type="number" id="printerCount" class="input-control num-input" value="3" min="1" step="1">
-            </div>
-            <div class="field">
-              <label for="monthlyHoursPerPrinter">Horas Útiles / Impr. / Mes</label>
-              <input type="number" id="monthlyHoursPerPrinter" class="input-control num-input" value="300" min="10" step="10">
+              <label for="amsTowerGrams">Torre (g)</label>
+              <input type="number" id="amsTowerGrams" class="input-control num-input" value="12" min="0" step="1">
             </div>
           </div>
-          <div class="field-hint tnum" id="opexSummaryLine" style="margin-top:8px;">
-            OPEX total: $1,000.00/mes &bull; Capacidad: 900 h/mes &bull; Absorción: $1.11/h (100% transparente, sin cargos ocultos)
+          <div id="slaPanel" style="display:none; margin-top:10px;">
+            <div class="field">
+              <label for="resinConsumablesUnit">Consumibles SLA x pieza (IPA, guantes, FEP)</label>
+              <input type="number" id="resinConsumablesUnit" class="input-control num-input" value="0.60" min="0" step="0.1">
+            </div>
           </div>
         </div>
-      </article>
+      </div>
+
+      <!-- ACCORDION 2: IMPRESORA, MATERIAL LIBRE, MERMA, MANO DE OBRA Y CAD -->
+      <div class="acc-card" id="accMachineLabor">
+        <button type="button" class="acc-header" data-acc="accMachineLabor">
+          <span class="acc-title">🖨️ Impresora, Merma, Mano de Obra y CAD</span>
+          <span class="acc-meta"><span id="machineSummaryPill">P1S • 12%</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="grid-2">
+            <div class="field span-2">
+              <label for="partName">Nombre del Proyecto / Pieza</label>
+              <input type="text" id="partName" class="input-control" value="Soporte Técnico Personalizado">
+            </div>
+
+            <div class="field span-2">
+              <label for="printerPreset">
+                <span>Impresora Asignada</span>
+                <span class="mono" style="color:var(--accent-amber-bright);" id="machineRateBadge">$0.31/h</span>
+              </label>
+              <select id="printerPreset" class="select-control"></select>
+            </div>
+
+            <div class="field">
+              <label for="spoolPrice">Costo Bobina ($)</label>
+              <input type="number" id="spoolPrice" class="input-control num-input" value="18.00" min="0" step="0.5">
+            </div>
+            <div class="field">
+              <label for="spoolWeight">Peso Bobina (<span id="weightUnitTag">g</span>)</label>
+              <input type="number" id="spoolWeight" class="input-control num-input" value="1000" min="1" step="50">
+            </div>
+
+            <div class="field span-2">
+              <label for="failureRatePct">Reserva de Fallos (% sobre Material + Máquina)</label>
+              <div class="grid-2" style="align-items:center;">
+                <div class="chip-row" style="margin-top:0;">
+                  <button type="button" class="chip-btn failure-chip" data-failure="5">5%</button>
+                  <button type="button" class="chip-btn failure-chip" data-failure="10">10%</button>
+                  <button type="button" class="chip-btn failure-chip" data-failure="15">15%</button>
+                </div>
+                <input type="number" id="failureRatePct" class="input-control num-input" value="12" min="0" max="95" step="1">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="setupMinutes">Setup Lote (min)</label>
+              <input type="number" id="setupMinutes" class="input-control num-input" value="8" min="0" step="5">
+            </div>
+            <div class="field">
+              <label for="postProcessMinutes">Post-Proceso x ud (min)</label>
+              <input type="number" id="postProcessMinutes" class="input-control num-input" value="6" min="0" step="5">
+            </div>
+            <div class="field">
+              <label for="laborHourlyRate">Tarifa Operador ($/h)</label>
+              <input type="number" id="laborHourlyRate" class="input-control num-input" value="5" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="kwhRate">Luz ($/kWh)</label>
+              <input type="number" id="kwhRate" class="input-control num-input" value="0.05" min="0" step="0.01">
+            </div>
+
+            <div class="field">
+              <label for="cadHours">Diseño CAD (hrs lote)</label>
+              <input type="number" id="cadHours" class="input-control num-input" value="0" min="0" step="0.5">
+            </div>
+            <div class="field">
+              <label for="cadRate">Tarifa CAD ($/h)</label>
+              <input type="number" id="cadRate" class="input-control num-input" value="15" min="0" step="1">
+            </div>
+
+            <div class="field">
+              <label for="printerPrice">Valor Equipo ($)</label>
+              <input type="number" id="printerPrice" class="input-control num-input" value="950" min="0" step="25">
+            </div>
+            <div class="field">
+              <label for="printerLifespanHours">Vida Útil (h)</label>
+              <input type="number" id="printerLifespanHours" class="input-control num-input" value="6000" min="100" step="500">
+            </div>
+            <div class="field">
+              <label for="powerWatts">Potencia (W)</label>
+              <input type="number" id="powerWatts" class="input-control num-input" value="150" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="spareCostPerHour">Repuestos ($/h)</label>
+              <input type="number" id="spareCostPerHour" class="input-control num-input" value="0.14" min="0" step="0.02">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 3: HERRAJES, EMPAQUE, ENVÍO, URGENCIA Y COMISIONES -->
+      <div class="acc-card" id="accExtrasFees">
+        <button type="button" class="acc-header" data-acc="accExtrasFees">
+          <span class="acc-title">🔩 Herrajes, Envío, Urgencia y Comisiones</span>
+          <span class="acc-meta"><span id="extrasSummaryPill">$0.00 • Mín $6</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="grid-3">
+            <div class="field">
+              <label for="hardwareCostUnit">Herrajes/Imanes ($/u)</label>
+              <input type="number" id="hardwareCostUnit" class="input-control num-input" value="0" min="0" step="0.1">
+            </div>
+            <div class="field">
+              <label for="packagingCostUnit">Empaque ($/u)</label>
+              <input type="number" id="packagingCostUnit" class="input-control num-input" value="0" min="0" step="0.1">
+            </div>
+            <div class="field">
+              <label for="shippingCostLot">Delivery / Envío ($)</label>
+              <input type="number" id="shippingCostLot" class="input-control num-input" value="0" min="0" step="0.5">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="rushSurchargePct">Prioridad / Urgencia</label>
+              <select id="rushSurchargePct" class="select-control">
+                <option value="0">Normal 48-72h (0%)</option>
+                <option value="25">Urgente 24h (+25%)</option>
+                <option value="45">Express Hoy (+45%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="minOrderUsd">Pedido Mínimo ($)</label>
+              <input type="number" id="minOrderUsd" class="input-control num-input" value="6.00" min="0" step="0.5">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="platformFeePct">Comisión Canal / Afiliado (%)</label>
+              <input type="number" id="platformFeePct" class="input-control num-input" value="0" min="0" max="60" step="0.5">
+              <div class="chip-row">
+                <button type="button" class="chip-btn fee-chip active" data-fee="0">0%</button>
+                <button type="button" class="chip-btn fee-chip" data-fee="8">8% Afil.</button>
+                <button type="button" class="chip-btn fee-chip" data-fee="11">11% ML</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="customDiscountPct">
+                <span>Desc. Volumen (%)</span>
+                <label class="toggle-label" style="font-size:10.5px;">
+                  <input type="checkbox" id="autoVolumeDiscount" checked>
+                  <span>Auto</span>
+                </label>
+              </label>
+              <input type="number" id="customDiscountPct" class="input-control num-input" value="0" min="0" max="80" step="1">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 4: ESTRUCTURA FIJA DEL TALLER (OPEX) -->
+      <div class="acc-card" id="accOpex">
+        <button type="button" class="acc-header" data-acc="accOpex">
+          <span class="acc-title">🏢 Estructura Fija del Taller (OPEX)</span>
+          <span class="acc-meta"><span id="opexSummaryPill">Maker Ágil • Off</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="workshop-switcher" role="group" aria-label="Perfil del taller">
+            <button type="button" class="ws-btn active" data-profile="maker">🏠 Maker Ágil</button>
+            <button type="button" class="ws-btn" data-profile="pro">🏭 Taller Pro</button>
+            <button type="button" class="ws-btn" data-profile="farm">⚡ Granja 3D</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px; align-items:center;">
+            <label class="toggle-label">
+              <input type="checkbox" id="includeOverhead">
+              <span>Absorber OPEX en precio</span>
+            </label>
+            <div class="field">
+              <label for="opexRecoveryMode">Cálculo sobre OPEX</label>
+              <select id="opexRecoveryMode" class="select-control">
+                <option value="recovery">Recuperación 1× (Recomendado)</option>
+                <option value="markup">Aplicar margen sobre OPEX</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="rentCost">Alquiler ($/mes)</label>
+              <input type="number" id="rentCost" class="input-control num-input" value="0" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="payrollCost">Nómina ($/mes)</label>
+              <input type="number" id="payrollCost" class="input-control num-input" value="0" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="adsCost">Ads/Mkt ($/mes)</label>
+              <input type="number" id="adsCost" class="input-control num-input" value="20" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="utilitiesCost">Servicios ($/mes)</label>
+              <input type="number" id="utilitiesCost" class="input-control num-input" value="30" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="printerCount">Impresoras</label>
+              <input type="number" id="printerCount" class="input-control num-input" value="1" min="1" step="1">
+            </div>
+            <div class="field">
+              <label for="monthlyHoursPerPrinter">Hrs/Impr./Mes</label>
+              <input type="number" id="monthlyHoursPerPrinter" class="input-control num-input" value="150" min="10" step="10">
+            </div>
+          </div>
+          <div class="field-hint tnum" id="opexSummaryLine" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
     </section>
 
-    <!-- RIGHT COLUMN: EXECUTIVE QUOTE DASHBOARD -->
+    <!-- RIGHT COLUMN: EXECUTIVE SUMMARY & ANALYTICAL DRAWERS -->
     <aside class="dashboard-column" id="dashboardAnchor">
 
-      <!-- DUAL-CURRENCY HERO CARD -->
+      <!-- DUAL-CURRENCY HERO PRICE CARD -->
       <section class="hero-quote-card">
         <div class="dual-price-grid">
-          <!-- DIVISA LIMPIA -->
           <div class="price-box cash-box">
             <div class="price-tag-top">
-              <span>⚡ Contado Divisa Limpia</span>
-              <span style="font-size:9.5px; opacity:0.85;">USDT / Cash $</span>
+              <span>⚡ Divisa Limpia</span>
+              <span>USDT / Cash</span>
             </div>
             <div class="price-main-val tnum" id="outCashTotal">$0.00</div>
             <div class="price-sub-val tnum" id="outCashUnit">$0.00 / ud</div>
-            <span class="savings-pill tnum" id="outSavingsBadge">Ahorras 12.6% vs BCV</span>
+            <span class="savings-pill tnum" id="outSavingsBadge">Ahorras 12.6%</span>
           </div>
 
-          <!-- LISTA OFICIAL BCV -->
           <div class="price-box bcv-box" id="bcvBoxWrap">
             <div class="price-tag-top">
-              <span>🇻🇪 Lista Oficial BCV</span>
-              <span title="Protección anti-arbitraje: garantiza reposición 1:1 al liquidar en Binance P2P" style="cursor:help;">🛡️</span>
+              <span>🇻🇪 Lista BCV</span>
+              <span title="Escudo anti-arbitraje para reposición 1:1 en P2P">🛡️</span>
             </div>
             <div class="price-main-val tnum" id="outVesTotal">Bs. 0,00</div>
             <div class="price-sub-val tnum" id="outBcvUsd">$0.00 USD BCV</div>
-            <div class="price-sub-val tnum" id="outVesUnit" style="font-size:10.5px; color:var(--text-dim);">Bs. 0,00 / ud</div>
+            <div class="price-sub-val tnum" id="outVesUnit" style="font-size:10px; color:var(--text-dim);">Bs. 0,00 / ud</div>
           </div>
         </div>
 
-        <div class="min-order-alert tnum" id="minOrderAlert">
-          ⚠️ Pedido ajustado al mínimo operativo configurado ($6.00 USD)
-        </div>
+        <div class="min-order-alert tnum" id="minOrderAlert"></div>
 
-        <!-- 4-KPI TELEMETRY STRIP -->
+        <!-- COMPACT 3-KPI STRIP -->
         <div class="kpi-strip">
           <div class="kpi-tile">
             <div class="kpi-label">Costo Base</div>
             <div class="kpi-val tnum" id="kpiBaseCost">$0.00</div>
-            <div class="kpi-sub tnum" id="kpiBaseUnit">$0.00 / ud</div>
+            <div class="kpi-sub tnum" id="kpiSpools">0.00 rollos</div>
           </div>
           <div class="kpi-tile">
             <div class="kpi-label">Utilidad Neta</div>
@@ -603,82 +510,77 @@
             <div class="kpi-sub tnum" id="kpiRealMargin">0.0% margen</div>
           </div>
           <div class="kpi-tile">
-            <div class="kpi-label">Rentab. / Hora</div>
+            <div class="kpi-label">Rentab. / h</div>
             <div class="kpi-val tnum" id="kpiProfitPerHr">$0.00/h</div>
-            <div class="kpi-sub tnum" id="kpiMarkup">0.0× markup</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="kpi-label">Producción</div>
-            <div class="kpi-val tnum" id="kpiPrintTime">0h 0m</div>
-            <div class="kpi-sub tnum" id="kpiSpools">0.00 rollos</div>
+            <div class="kpi-sub tnum" id="kpiPrintTime">0h 0m</div>
           </div>
         </div>
       </section>
 
-      <!-- COST STRUCTURE DONUT & 6-PILLAR LEDGER -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <h3 class="card-title">Estructura de Costos y Margen</h3>
-          </div>
-          <span class="card-badge tnum" id="ledgerTotalLabel">$0.00 Cash</span>
-        </div>
+      <!-- PRIMARY & SECONDARY ACTIONS -->
+      <div class="cta-primary-row">
+        <button type="button" class="btn btn-amber" id="btnOpenWaModal">📲 Cotizar por WhatsApp</button>
+        <button type="button" class="btn btn-silver" id="btnAddToCart">➕ Agregar al Proyecto</button>
+      </div>
+      <div class="cta-secondary-row">
+        <button type="button" class="btn btn-ghost" id="btnPrintPdf">🖨️ PDF</button>
+        <button type="button" class="btn btn-ghost" id="btnSaveHistory">💾 Guardar</button>
+        <button type="button" class="btn btn-danger" id="btnResetPiece">↺ Limpiar</button>
+      </div>
 
-        <div class="breakdown-wrap">
-          <div class="donut-box">
-            <svg id="costDonutSvg" width="128" height="128" viewBox="0 0 128 128" aria-label="Distribución de costos"></svg>
-            <div class="donut-center">
-              <div class="donut-center-label">Margen Real</div>
-              <div class="donut-center-val tnum" id="donutMarginVal">0%</div>
+      <!-- ANALYTICAL DRAWER 1: DONUT & 6-PILLAR BREAKDOWN -->
+      <div class="acc-card open" id="drawerBreakdown">
+        <button type="button" class="acc-header" data-acc="drawerBreakdown">
+          <span class="acc-title">📊 Desglose de Costos y Margen</span>
+          <span class="acc-meta"><span id="ledgerTotalLabel">$0.00</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="breakdown-wrap">
+            <div class="donut-box">
+              <svg id="costDonutSvg" width="118" height="118" viewBox="0 0 118 118" aria-label="Distribución de costos"></svg>
+              <div class="donut-center">
+                <div class="donut-center-label">Margen</div>
+                <div class="donut-center-val tnum" id="donutMarginVal">0%</div>
+              </div>
             </div>
+            <div class="ledger-list" id="costLedger"></div>
           </div>
-
-          <div class="ledger-list" id="costLedger"></div>
-        </div>
-      </section>
-
-      <!-- ACTION BAR -->
-      <div class="action-grid">
-        <button type="button" class="btn btn-amber" id="btnAddToCart">➕ Agregar al Proyecto</button>
-        <button type="button" class="btn btn-silver" id="btnOpenWaModal">📲 Cotizar por WhatsApp</button>
-        <button type="button" class="btn btn-ghost" id="btnPrintPdf">🖨️ Presupuesto PDF</button>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn btn-ghost" id="btnSaveHistory">💾 Guardar</button>
-          <button type="button" class="btn btn-danger" id="btnResetPiece">↺ Limpiar</button>
         </div>
       </div>
 
-      <!-- REVERSE TARGET SOLVER ("NEGOCIACIÓN RÁPIDA") -->
-      <section class="card">
-        <div class="card-header" style="margin-bottom:10px;">
-          <h3 class="card-title">🎯 Simulador Inverso (Oferta del Cliente)</h3>
-          <span class="field-hint">¿Te piden rebaja?</span>
-        </div>
-        <div class="grid-2" style="align-items:center;">
-          <div class="field">
-            <label for="targetOfferInput">Si el cliente ofrece ($ Cash total):</label>
-            <div class="input-wrap has-unit">
-              <input type="number" id="targetOfferInput" class="input-control num-input" placeholder="Ej. 15.00" min="0" step="0.5">
-              <span class="unit-tag">USD</span>
+      <!-- ANALYTICAL DRAWER 2: SIMULADOR INVERSO -->
+      <div class="acc-card" id="drawerSolver">
+        <button type="button" class="acc-header" data-acc="drawerSolver">
+          <span class="acc-title">🎯 Negociación Rápida (Oferta del Cliente)</span>
+          <span class="acc-meta"><span>Simulador</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
+          <div class="grid-2" style="align-items:center;">
+            <div class="field">
+              <label for="targetOfferInput">Si ofrece ($ Cash total):</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="targetOfferInput" class="input-control num-input" placeholder="Ej. 15.00" min="0" step="0.5">
+                <span class="unit-tag">USD</span>
+              </div>
+            </div>
+            <div class="solver-result">
+              <div>
+                <div class="field-hint">Resultado neto</div>
+                <strong class="tnum" id="solverProfitText">--</strong>
+              </div>
+              <span class="solver-badge profitable" id="solverStatusBadge">--</span>
             </div>
           </div>
-          <div class="solver-result" id="solverResultBox" style="margin-top:0;">
-            <div>
-              <div class="field-hint">Introduce un monto</div>
-              <strong class="tnum" id="solverProfitText">--</strong>
-            </div>
-            <span class="solver-badge profitable" id="solverStatusBadge">--</span>
-          </div>
         </div>
-      </section>
+      </div>
 
-      <!-- BATCH VOLUME MATRIX -->
-      <section class="card">
-        <div class="card-header" id="batchMatrixToggle" style="cursor:pointer; margin-bottom:0; border-bottom:none; padding-bottom:0;">
-          <h3 class="card-title">📦 Matriz Escalonada por Volumen (Clic para aplicar)</h3>
-          <span class="field-hint">Ver tabla ▾</span>
-        </div>
-        <div class="sub-panel-body collapsed" id="batchMatrixBody">
+      <!-- ANALYTICAL DRAWER 3: MATRIZ POR VOLUMEN -->
+      <div class="acc-card" id="drawerBatch">
+        <button type="button" class="acc-header" data-acc="drawerBatch">
+          <span class="acc-title">📦 Matriz Escalonada por Lote (1–100 uds)</span>
+          <span class="acc-meta"><span>Clic aplica</span> <span class="acc-chevron">▾</span></span>
+        </button>
+        <div class="acc-body">
           <table class="matrix-table">
             <thead>
               <tr>
@@ -686,61 +588,60 @@
                 <th>Desc.</th>
                 <th>Unit. Cash</th>
                 <th>Total Cash</th>
-                <th>Total BCV (Bs)</th>
+                <th>BCV (Bs)</th>
               </tr>
             </thead>
             <tbody id="batchMatrixRows"></tbody>
           </table>
         </div>
-      </section>
+      </div>
 
       <!-- MULTI-PIECE PROJECT CART -->
       <section class="card" id="projectCartSection" style="display:none;">
-        <div class="card-header">
-          <h3 class="card-title">📋 Cotización Multi-Pieza (<span id="cartItemCountTitle">0</span>)</h3>
+        <div class="section-label-row">
+          <span class="section-label">📋 Cotización Multi-Pieza (<span id="cartItemCountTitle">0</span>)</span>
           <button type="button" class="icon-btn" id="btnClearCart">Vaciar</button>
         </div>
         <div id="cartItemsList"></div>
-        <div class="sub-panel" style="margin-top:10px;">
+        <div style="padding:8px 0; border-top:1px solid var(--border-subtle); margin-top:6px;">
           <div class="ledger-row">
-            <span class="ledger-name">Total Proyecto Divisa (USDT/Cash):</span>
+            <span class="ledger-name">Total Divisa (USDT/Cash):</span>
             <strong class="ledger-val tnum" style="color:var(--accent-amber-bright);" id="cartTotalCash">$0.00</strong>
           </div>
           <div class="ledger-row">
-            <span class="ledger-name">Total Lista Oficial BCV:</span>
+            <span class="ledger-name">Total Lista BCV:</span>
             <strong class="ledger-val tnum" id="cartTotalVes">Bs. 0,00</strong>
           </div>
         </div>
-        <div class="action-grid" style="margin-top:10px;">
-          <button type="button" class="btn btn-amber" id="btnCartWa">📲 Enviar Proyecto WhatsApp</button>
+        <div class="cta-primary-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-amber" id="btnCartWa">📲 WhatsApp Proyecto</button>
           <button type="button" class="btn btn-ghost" id="btnCartPdf">🖨️ PDF Proyecto</button>
         </div>
       </section>
 
-      <!-- SYNTRA SUPPLY SMART REPLENISHMENT -->
+      <!-- COMPACT SYNTRA SUPPLY BANNER -->
       <section class="supply-banner">
-        <div class="supply-banner-text">
-          <h4 id="supplyTitle">Repón tu inventario en Syntra Supply (Lechería)</h4>
-          <p id="supplyDesc">Stock físico inmediato de Kingroon, placas PEI y hotends Bambu Lab.</p>
+        <div>
+          <h4 id="supplyTitle">Material necesario: 0.09 bobinas</h4>
+          <p id="supplyDesc">Stock físico inmediato en Syntra Supply Lechería.</p>
         </div>
-        <a id="supplyWaLink" href="https://wa.me/584223446675" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:8px 12px; font-size:12px;">
-          Pedir Material ↗
+        <a id="supplyWaLink" href="https://wa.me/584223446675" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="min-height:34px; padding:6px 10px; font-size:11.5px;">
+          Pedir Rollos ↗
         </a>
       </section>
 
     </aside>
   </main>
 
-  <!-- MOBILE STICKY BOTTOM BAR -->
+  <!-- SLIM MOBILE STICKY BOTTOM DOCK -->
   <div class="mobile-dock">
-    <div>
-      <div style="font-size:10px; color:var(--accent-amber-bright); font-weight:800; text-transform:uppercase;">Contado USDT / Cash</div>
-      <div class="mono" style="font-size:17px; font-weight:900;" id="dockCash">$0.00</div>
-      <div class="mono" style="font-size:11px; color:var(--titanium-grey);" id="dockVes">BCV: Bs. 0,00</div>
+    <div style="min-width:0;">
+      <div class="mono" style="font-size:15px; font-weight:900; color:#FFFFFF;" id="dockCash">$0.00 Cash</div>
+      <div class="mono" style="font-size:10.5px; color:var(--titanium-grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="dockVes">BCV: Bs. 0,00</div>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-ghost" style="padding:9px 12px;" id="dockBtnResumen">Ver Desglose</button>
-      <button type="button" class="btn btn-amber" style="padding:9px 12px;" id="dockBtnWa">📲 WhatsApp</button>
+    <div style="display:flex; gap:7px; flex-shrink:0;">
+      <button type="button" class="btn btn-ghost" style="min-height:38px; padding:6px 10px; font-size:12px;" id="dockBtnResumen">📊 Desglose</button>
+      <button type="button" class="btn btn-amber" style="min-height:38px; padding:6px 12px; font-size:12px;" id="dockBtnWa">📲 Cotizar</button>
     </div>
   </div>
 
@@ -762,7 +663,7 @@
         </div>
       </div>
       <textarea id="waPreviewText" class="wa-preview-box" readonly></textarea>
-      <div class="action-grid">
+      <div class="cta-primary-row">
         <button type="button" class="btn btn-ghost" id="btnCopyWa">📋 Copiar Texto</button>
         <a id="btnSendWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Abrir en WhatsApp ↗</a>
       </div>
@@ -773,14 +674,14 @@
   <div class="modal-backdrop" id="historyModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>📜 Historial de Cotizaciones Guardadas</h3>
+        <h3>📜 Historial de Cotizaciones</h3>
         <button type="button" class="close-btn" data-close-modal="historyModal">×</button>
       </div>
       <div class="history-list" id="historyListContainer"></div>
     </div>
   </div>
 
-  <!-- SETTINGS / EXPORT-IMPORT JSON MODAL -->
+  <!-- SETTINGS / HISTORY / JSON MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -788,14 +689,18 @@
         <button type="button" class="close-btn" data-close-modal="settingsModal">×</button>
       </div>
       <div class="field" style="margin-bottom:12px;">
-        <label for="workshopWaInput">Teléfono WhatsApp del Taller (para cotizaciones)</label>
+        <label for="workshopWaInput">Teléfono WhatsApp del Taller</label>
         <input type="text" id="workshopWaInput" class="input-control mono" value="+58 422-3446675">
       </div>
       <label class="toggle-label" style="margin-bottom:14px;">
         <input type="checkbox" id="printShowInternalCosts">
         <span>Incluir desglose interno de costos y utilidad al imprimir PDF</span>
       </label>
-      <div class="action-grid">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-ghost" id="btnSettingsOpenHistory">📜 Ver Historial (<span id="settingsHistoryCount">0</span>)</button>
+        <button type="button" class="btn btn-ghost" id="btnSettingsSyncFx">↻ Sync Tasas</button>
+      </div>
+      <div class="grid-2">
         <button type="button" class="btn btn-ghost" id="btnExportConfig">⬇️ Exportar JSON</button>
         <label class="btn btn-ghost" style="cursor:pointer;">
           ⬆️ Importar JSON
@@ -808,7 +713,7 @@
     </div>
   </div>
 
-  <!-- DEDICATED PRINTABLE PDF QUOTE SHEET (@media print) -->
+  <!-- PRINTABLE PDF SHEET -->
   <section id="print-quote-sheet" aria-hidden="true"></section>
 
   <script type="module" src="js/app.js"></script>

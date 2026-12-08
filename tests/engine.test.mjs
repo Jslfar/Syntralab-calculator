@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { calculateQuote, calculateBatchTiers, evaluateTargetPrice } from '../js/engine.js';
+import { calculateQuote, calculateBatchTiers, evaluateTargetPrice, recommendMargin } from '../js/engine.js';
 import { parseGcodeText, parseStlBuffer, parseDurationString } from '../js/file-parser.js';
 
 function approx(actual, expected, tol = 0.01) {
@@ -11,7 +11,7 @@ function approx(actual, expected, tol = 0.01) {
   );
 }
 
-test('6-pillar cost calculation & transparent OPEX (no hidden $50)', () => {
+test('6-pillar cost calculation & transparent OPEX (markup mode)', () => {
   const res = calculateQuote({
     quantity: 1,
     unitsPerPlate: 1,
@@ -33,6 +33,7 @@ test('6-pillar cost calculation & transparent OPEX (no hidden $50)', () => {
     cadHours: 0,
     cadRate: 15,
     includeOverhead: true,
+    opexRecoveryMode: 'markup',
     rentCost: 500,
     payrollCost: 300,
     adsCost: 150,
@@ -68,12 +69,87 @@ test('6-pillar cost calculation & transparent OPEX (no hidden $50)', () => {
   approx(res.rates.realMarginPct, 50.0);
 });
 
+test('OPEX recovery mode (1x) prevents overpricing long prints while keeping honest net profit', () => {
+  const baseInput = {
+    quantity: 1,
+    spoolPrice: 18,
+    spoolWeight: 1000,
+    modelGrams: 300, // $5.40
+    hours: 12,
+    minutes: 0,
+    printerPrice: 950,
+    printerLifespanHours: 6000,
+    powerWatts: 150,
+    kwhRate: 0.05,
+    spareCostPerHour: 0.14,
+    failureRatePct: 10,
+    setupMinutes: 5,
+    postProcessMinutes: 4,
+    laborHourlyRate: 5,
+    includeOverhead: true,
+    rentCost: 500,
+    payrollCost: 300,
+    adsCost: 150,
+    utilitiesCost: 50,
+    printerCount: 3,
+    monthlyHoursPerPrinter: 300, // OPEX = $1.111/h => 12h = $13.333
+    pricingMode: 'margin',
+    targetMarginPct: 45,
+    minOrderUsd: 6
+  };
+
+  const recoveryRes = calculateQuote({ ...baseInput, opexRecoveryMode: 'recovery' });
+  const markupRes = calculateQuote({ ...baseInput, opexRecoveryMode: 'markup' });
+
+  // Recovery mode must be substantially more competitive than markup-on-OPEX
+  assert.ok(recoveryRes.lot.cashPrice < markupRes.lot.cashPrice - 10);
+  // Net profit still honestly deducts full OPEX
+  approx(recoveryRes.lot.netProfit, recoveryRes.lot.cashPrice - recoveryRes.lot.totalBaseCost);
+  assert.ok(recoveryRes.lot.netProfit > 0);
+});
+
+test('Smart Margin Advisor tapers long decor prints and flags overpriced/underpriced/optimal', () => {
+  const decorLong = {
+    pieceTypeId: 'decor',
+    filamentId: 'pla_basic',
+    quantity: 1,
+    modelGrams: 300,
+    hours: 12,
+    minutes: 0,
+    includeOverhead: false,
+    pricingMode: 'margin',
+    targetMarginPct: 75 // way too high for a 12h decor piece
+  };
+
+  const recOver = recommendMargin(decorLong);
+  assert.equal(recOver.status, 'overpriced');
+  assert.ok(recOver.recommendedPct < 44); // tapered down from 44% ideal for 12h
+
+  const recOpt = recommendMargin({ ...decorLong, targetMarginPct: recOver.recommendedPct });
+  assert.equal(recOpt.status, 'optimal');
+
+  const recUnder = recommendMargin({ ...decorLong, targetMarginPct: 10 });
+  assert.equal(recUnder.status, 'underpriced');
+
+  const recEng = recommendMargin({
+    pieceTypeId: 'engineering',
+    filamentId: 'cf_pro',
+    quantity: 1,
+    modelGrams: 60,
+    hours: 2,
+    minutes: 0,
+    pricingMode: 'margin',
+    targetMarginPct: 68
+  });
+  assert.ok(recEng.recommendedPct >= 70); // technical material bonus
+});
+
 test('Explicit 0 values are respected (no || fallback bug)', () => {
   const res = calculateQuote({
     quantity: 1,
     spoolPrice: 20,
     spoolWeight: 1000,
-    modelGrams: 50, // $1.00
+    modelGrams: 50,
     hours: 1,
     minutes: 0,
     printerPrice: 0,
@@ -113,7 +189,7 @@ test('Minimum order recalculates honest profit and margin', () => {
     quantity: 1,
     spoolPrice: 18,
     spoolWeight: 1000,
-    modelGrams: 5, // $0.09
+    modelGrams: 5,
     hours: 0,
     minutes: 15,
     printerPrice: 350,
@@ -146,8 +222,8 @@ test('AMS purge waste divides across unitsPerPlate', () => {
     modelGrams: 10,
     amsEnabled: true,
     amsSwaps: 20,
-    amsGramsPerSwap: 1.0, // 20g purge
-    amsTowerGrams: 20, // 20g tower => 40g plate waste / 4 units = 10g/unit
+    amsGramsPerSwap: 1.0,
+    amsTowerGrams: 20,
     hours: 1,
     minutes: 0,
     includeOverhead: false,
@@ -162,7 +238,7 @@ test('AMS purge waste divides across unitsPerPlate', () => {
 
 test('Batch amortization & Venezuela Dual-Currency Anti-Arbitrage parity', () => {
   const res = calculateQuote({
-    quantity: 20, // hits 15% auto volume discount
+    quantity: 20,
     spoolPrice: 18,
     spoolWeight: 1000,
     modelGrams: 50,
@@ -184,11 +260,8 @@ test('Batch amortization & Venezuela Dual-Currency Anti-Arbitrage parity', () =>
   });
 
   assert.equal(res.rates.appliedDiscountPct, 15);
-  // Anti-arbitrage check: VES total divided by P2P rate must equal Cash USD!
   approx(res.lot.vesPrice / 1025.00, res.lot.cashPrice, 0.02);
-  // BCV USD list price must be higher than Cash USD when P2P > BCV
   assert.ok(res.lot.bcvUsdPrice > res.lot.cashPrice);
-  // Platform fee verification
   approx(res.lot.platformFee, res.lot.cashPrice * 0.10);
 
   const tiers = calculateBatchTiers({ modelGrams: 50, hours: 1, autoVolumeDiscount: true });
@@ -200,7 +273,7 @@ test('Reverse target solver detects profitable, tight, and loss offers', () => {
   const quote = calculateQuote({
     quantity: 1,
     spoolPrice: 20,
-    modelGrams: 100, // $2.00
+    modelGrams: 100,
     hours: 2,
     minutes: 0,
     printerPrice: 1000,
@@ -211,12 +284,11 @@ test('Reverse target solver detects profitable, tight, and loss offers', () => {
     failureRatePct: 10,
     setupMinutes: 30,
     postProcessMinutes: 30,
-    laborHourlyRate: 10, // $10.00
+    laborHourlyRate: 10,
     includeOverhead: false,
     platformFeePct: 0
   });
 
-  // Base cost is ~$13.08
   const loss = evaluateTargetPrice(quote, 10.00);
   assert.equal(loss.status, 'loss');
   assert.ok(loss.netProfit < 0);

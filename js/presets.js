@@ -1,5 +1,5 @@
 /**
- * SYNTRA CALC PRO — Catálogo Oficial, Impresoras y Perfiles Operativos
+ * SYNTRA CALC PRO — Catálogo Oficial, Tipos de Pieza, Impresoras y Perfiles Operativos
  * Valores alineados con AGENTS.md y el inventario real de Syntra Group (Lechería, Venezuela).
  */
 
@@ -13,6 +13,91 @@ export const SYNTRA_CONTACT = Object.freeze({
   defaultBcvRate: 896.12,
   defaultP2pRate: 1025.00
 });
+
+export const PIECE_TYPES = Object.freeze([
+  {
+    id: 'keychain',
+    icon: '🔑',
+    name: 'Llavero / Promo',
+    shortName: 'Llavero',
+    minMargin: 55,
+    idealMargin: 65,
+    maxMargin: 75,
+    failureDefault: 8,
+    setupMinutes: 5,
+    postProcessMinutes: 2,
+    desc: 'Bajo costo unitario, ideal para lotes y alto margen %.'
+  },
+  {
+    id: 'decor',
+    icon: '✨',
+    name: 'Decoración / Figura',
+    shortName: 'Decoración',
+    minMargin: 32,
+    idealMargin: 44,
+    maxMargin: 54,
+    failureDefault: 10,
+    setupMinutes: 5,
+    postProcessMinutes: 4,
+    desc: 'Impresiones medianas/largas; margen moderado para precio competitivo.'
+  },
+  {
+    id: 'functional',
+    icon: '⚙️',
+    name: 'Repuesto / Funcional',
+    shortName: 'Funcional',
+    minMargin: 48,
+    idealMargin: 58,
+    maxMargin: 70,
+    failureDefault: 12,
+    setupMinutes: 8,
+    postProcessMinutes: 6,
+    desc: 'Resuelve una necesidad técnica; mayor valor percibido.'
+  },
+  {
+    id: 'gift',
+    icon: '🎁',
+    name: 'Regalo / Silk',
+    shortName: 'Regalo / Silk',
+    minMargin: 46,
+    idealMargin: 56,
+    maxMargin: 68,
+    failureDefault: 10,
+    setupMinutes: 6,
+    postProcessMinutes: 5,
+    desc: 'Piezas personalizadas, trofeos o acabados Silk/Matte.'
+  },
+  {
+    id: 'engineering',
+    icon: '🏭',
+    name: 'Ingeniería / CF',
+    shortName: 'Ingeniería',
+    minMargin: 58,
+    idealMargin: 68,
+    maxMargin: 78,
+    failureDefault: 15,
+    setupMinutes: 12,
+    postProcessMinutes: 10,
+    desc: 'Materiales técnicos (ASA, CF, TPU, Resina) o uso industrial B2B.'
+  },
+  {
+    id: 'batch',
+    icon: '📦',
+    name: 'Maquila / Mayor',
+    shortName: 'Maquila',
+    minMargin: 26,
+    idealMargin: 36,
+    maxMargin: 45,
+    failureDefault: 8,
+    setupMinutes: 10,
+    postProcessMinutes: 2,
+    desc: 'Producción en serie enfocada en rotación y $/h constantes.'
+  }
+]);
+
+export function getPieceTypeById(id) {
+  return PIECE_TYPES.find((p) => p.id === id) || PIECE_TYPES[2];
+}
 
 export const FILAMENT_PRESETS = Object.freeze([
   {
@@ -267,9 +352,10 @@ export const PRINTER_PRESETS = Object.freeze([
 export const WORKSHOP_PROFILES = Object.freeze({
   maker: {
     id: 'maker',
-    label: 'Maker Casa',
+    label: 'Maker / Taller Ágil',
     subtitle: 'Sin alquiler comercial, 1 impresora',
     includeOverhead: false,
+    opexRecoveryMode: 'recovery',
     rentCost: 0,
     payrollCost: 0,
     adsCost: 20,
@@ -284,13 +370,14 @@ export const WORKSHOP_PROFILES = Object.freeze({
     label: 'Taller Pro',
     subtitle: 'Local operativo, 3 impresoras',
     includeOverhead: true,
+    opexRecoveryMode: 'recovery',
     rentCost: 500,
     payrollCost: 300,
     adsCost: 150,
     utilitiesCost: 50,
     printerCount: 3,
     monthlyHoursPerPrinter: 300,
-    laborHourlyRate: 8,
+    laborHourlyRate: 6,
     kwhRate: 0.05
   },
   farm: {
@@ -298,13 +385,14 @@ export const WORKSHOP_PROFILES = Object.freeze({
     label: 'Granja 3D',
     subtitle: 'Producción industrial, 10 impresoras',
     includeOverhead: true,
+    opexRecoveryMode: 'recovery',
     rentCost: 1200,
     payrollCost: 900,
     adsCost: 350,
     utilitiesCost: 150,
     printerCount: 10,
     monthlyHoursPerPrinter: 400,
-    laborHourlyRate: 10,
+    laborHourlyRate: 8,
     kwhRate: 0.08
   }
 });

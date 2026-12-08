@@ -1,12 +1,14 @@
 /**
- * SYNTRA CALC PRO — Controlador Principal de Interfaz, Tasas BCV/P2P y Exportación
+ * SYNTRA CALC PRO — Controlador Principal (Mobile-First + Recomendador de Márgenes)
  */
 
 import {
   SYNTRA_CONTACT,
+  PIECE_TYPES,
   FILAMENT_PRESETS,
   PRINTER_PRESETS,
   WORKSHOP_PROFILES,
+  getPieceTypeById,
   getFilamentById,
   getPrinterById
 } from './presets.js';
@@ -14,18 +16,20 @@ import {
   calculateQuote,
   calculateBatchTiers,
   evaluateTargetPrice,
+  recommendMargin,
   num
 } from './engine.js';
 import { analyzeModelFile } from './file-parser.js';
 
-const STORAGE_STATE_KEY = 'syntra_calc_pro_state_v1';
+const STORAGE_STATE_KEY = 'syntra_calc_pro_state_v2';
 const STORAGE_HISTORY_KEY = 'syntra_calc_pro_history_v1';
 const STORAGE_CART_KEY = 'syntra_calc_pro_cart_v1';
 const STORAGE_FX_CACHE_KEY = 'syntra_calc_pro_fx_v1';
 const FX_CACHE_TTL_MS = 15 * 60 * 1000;
 
 const DEFAULT_STATE = {
-  workshopProfile: 'pro',
+  workshopProfile: 'maker',
+  pieceTypeId: 'functional',
   partName: 'Soporte Técnico Personalizado',
   quantity: 1,
   unitsPerPlate: 1,
@@ -48,29 +52,30 @@ const DEFAULT_STATE = {
   powerWatts: 150,
   kwhRate: 0.05,
   spareCostPerHour: 0.14,
-  failureRatePct: 10,
+  failureRatePct: 12,
 
-  setupMinutes: 10,
-  postProcessMinutes: 5,
-  laborHourlyRate: 8,
+  setupMinutes: 8,
+  postProcessMinutes: 6,
+  laborHourlyRate: 5,
   cadHours: 0,
   cadRate: 15,
 
-  includeOverhead: true,
-  rentCost: 500,
-  payrollCost: 300,
-  adsCost: 150,
-  utilitiesCost: 50,
-  printerCount: 3,
-  monthlyHoursPerPrinter: 300,
+  includeOverhead: false,
+  opexRecoveryMode: 'recovery',
+  rentCost: 0,
+  payrollCost: 0,
+  adsCost: 20,
+  utilitiesCost: 30,
+  printerCount: 1,
+  monthlyHoursPerPrinter: 150,
 
   hardwareCostUnit: 0,
   packagingCostUnit: 0,
   shippingCostLot: 0,
 
   pricingMode: 'margin',
-  targetMarginPct: 60,
-  targetMarkup: 2.5,
+  targetMarginPct: 58,
+  targetMarkup: 2.4,
   autoVolumeDiscount: true,
   customDiscountPct: 0,
   rushSurchargePct: 0,
@@ -90,7 +95,8 @@ let state = loadState();
 let projectCart = loadJsonArray(STORAGE_CART_KEY);
 let quoteHistory = loadJsonArray(STORAGE_HISTORY_KEY);
 let lastResult = null;
-let waMode = 'single'; // 'single' | 'cart'
+let lastRecommendation = null;
+let waMode = 'single';
 
 const $ = (id) => document.getElementById(id);
 
@@ -126,7 +132,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
   } catch {
-    // Ignorar errores de almacenamiento privado
+    // Ignorar errores en modo privado
   }
 }
 
@@ -149,19 +155,29 @@ function saveJsonArray(key, arr) {
 }
 
 /* ==========================================================================
-   INICIALIZACIÓN DE SELECTS Y CONTROLES DESDE STATE
+   INICIALIZACIÓN DE UI Y PRESETS
    ========================================================================== */
-function populateSelects() {
-  const filSelect = $('filamentPreset');
-  filSelect.innerHTML = FILAMENT_PRESETS.map((f) => {
+function populateUiTemplates() {
+  $('pieceTypeGrid').innerHTML = PIECE_TYPES.map((pt) => `
+    <button type="button" class="piece-tile ${pt.id === state.pieceTypeId ? 'active' : ''}" data-piece-type="${pt.id}" title="${escapeHtml(pt.desc)}">
+      <span class="pt-icon">${pt.icon}</span>
+      <span>${escapeHtml(pt.shortName)}</span>
+    </button>
+  `).join('');
+
+  $('filamentPreset').innerHTML = FILAMENT_PRESETS.map((f) => {
     const badge = f.id === 'custom' ? '' : ` — $${f.priceCash.toFixed(2)} Cash / $${f.priceBcv.toFixed(2)} BCV`;
     return `<option value="${f.id}">${escapeHtml(f.name)}${badge}</option>`;
   }).join('');
 
-  const prSelect = $('printerPreset');
-  prSelect.innerHTML = PRINTER_PRESETS.map((p) => {
+  $('printerPreset').innerHTML = PRINTER_PRESETS.map((p) => {
     return `<option value="${p.id}">${escapeHtml(p.name)}</option>`;
   }).join('');
+
+  // En móvil (< 1024px) colapsar también el desglose Donut por defecto para máxima limpieza
+  if (window.innerWidth < 1024) {
+    $('drawerBreakdown').classList.remove('open');
+  }
 }
 
 const NUMERIC_INPUT_KEYS = [
@@ -187,6 +203,7 @@ function syncDomFromState() {
   $('amsEnabled').checked = state.amsEnabled;
   $('printerPreset').value = state.printerId;
   $('includeOverhead').checked = state.includeOverhead;
+  $('opexRecoveryMode').value = state.opexRecoveryMode;
   $('autoVolumeDiscount').checked = state.autoVolumeDiscount;
   $('rushSurchargePct').value = String(state.rushSurchargePct);
 
@@ -202,63 +219,56 @@ function syncDomFromState() {
   $('marginSlider').value = state.targetMarginPct;
   $('markupSlider').value = state.targetMarkup;
 
-  // Workshop switcher active button
+  document.querySelectorAll('.piece-tile').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.pieceType === state.pieceTypeId);
+  });
+  const pt = getPieceTypeById(state.pieceTypeId);
+  $('pieceTypeHint').textContent = pt.name;
+
   document.querySelectorAll('.ws-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.profile === state.workshopProfile);
   });
 
-  // Pricing mode UI
-  document.querySelectorAll('[data-pricing-mode]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.pricingMode === state.pricingMode);
-  });
   $('marginControlsWrap').style.display = state.pricingMode === 'margin' ? 'block' : 'none';
   $('markupControlsWrap').style.display = state.pricingMode === 'markup' ? 'block' : 'none';
+  $('marginModeLabel').textContent = state.pricingMode === 'margin' ? 'Margen Comercial (%)' : 'Multiplicador Markup (×)';
+  $('btnTogglePricingMode').textContent = state.pricingMode === 'margin' ? 'Cambiar a Markup (×)' : 'Cambiar a Margen (%)';
 
-  // Failure chips
-  document.querySelectorAll('.failure-chip').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.failure) === Number(state.failureRatePct));
-  });
-
-  // Fee chips
-  document.querySelectorAll('.fee-chip').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.fee) === Number(state.platformFeePct));
-  });
-
-  // Margin preset buttons
-  document.querySelectorAll('.margin-preset').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.margin) === Number(state.targetMarginPct));
-  });
-
-  // Discount input disabled when auto
   $('customDiscountPct').disabled = state.autoVolumeDiscount;
   $('customDiscountPct').style.opacity = state.autoVolumeDiscount ? '0.55' : '1';
 
-  // SLA vs FDM UI hints
   const fil = getFilamentById(state.filamentId);
   const isSla = fil.tech === 'sla';
   $('slaPanel').style.display = isSla ? 'block' : 'none';
   $('weightUnitTag').textContent = isSla ? 'mL' : 'g';
   $('modelGramUnit').textContent = isSla ? 'mL' : 'g';
   $('modelWeightLabel').textContent = isSla ? 'mililitros mL' : 'gramos';
-  $('filamentNotesHint').textContent = `${fil.notes} (${fil.nozzleTemp} • Densidad ${fil.density} g/cm³)`;
 
-  if (state.amsEnabled) {
-    $('amsBody').classList.remove('collapsed');
-  }
+  syncDomHighlightStates();
+}
+
+function syncDomHighlightStates() {
+  document.querySelectorAll('.failure-chip').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.failure) === Number(state.failureRatePct));
+  });
+  document.querySelectorAll('.fee-chip').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.fee) === Number(state.platformFeePct));
+  });
+  document.querySelectorAll('.qty-chip').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.setQty) === Number(state.quantity));
+  });
 }
 
 /* ==========================================================================
-   MOTOR DE CÁLCULO Y RENDERIZADO DEL DASHBOARD
+   DONUT SVG & RENDER COMPLETO
    ========================================================================== */
-function renderDonutChart(segments, totalCostOrPrice) {
+function renderDonutChart(segments, totalPrice) {
   const svg = $('costDonutSvg');
-  const radius = 48;
+  const radius = 44;
   const circumference = 2 * Math.PI * radius;
 
-  if (totalCostOrPrice <= 0) {
-    svg.innerHTML = `
-      <circle cx="64" cy="64" r="${radius}" fill="none" stroke="rgba(200,210,225,0.12)" stroke-width="14"></circle>
-    `;
+  if (totalPrice <= 0) {
+    svg.innerHTML = `<circle cx="59" cy="59" r="${radius}" fill="none" stroke="rgba(200,210,225,0.12)" stroke-width="13"></circle>`;
     return;
   }
 
@@ -266,49 +276,82 @@ function renderDonutChart(segments, totalCostOrPrice) {
   const circles = segments
     .filter((s) => s.value > 0)
     .map((seg) => {
-      const pct = Math.max(0, seg.value / totalCostOrPrice);
+      const pct = Math.max(0, seg.value / totalPrice);
       const strokeLen = pct * circumference;
       const offset = -cumulativeOffset;
       cumulativeOffset += strokeLen;
-      return `<circle cx="64" cy="64" r="${radius}" fill="none" stroke="${seg.color}" stroke-width="14"
+      return `<circle cx="59" cy="59" r="${radius}" fill="none" stroke="${seg.color}" stroke-width="13"
         stroke-dasharray="${strokeLen.toFixed(2)} ${circumference.toFixed(2)}"
         stroke-dashoffset="${offset.toFixed(2)}"
-        transform="rotate(-90 64 64)"></circle>`;
+        transform="rotate(-90 59 59)"></circle>`;
     });
 
   svg.innerHTML = `
-    <circle cx="64" cy="64" r="${radius}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14"></circle>
+    <circle cx="59" cy="59" r="${radius}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="13"></circle>
     ${circles.join('')}
   `;
+}
+
+function renderAdvisor(quoteResult) {
+  const rec = recommendMargin(state, quoteResult);
+  lastRecommendation = rec;
+
+  const box = $('marginAdvisorCard');
+  box.className = `advisor-box status-${rec.status}`;
+  $('advisorStatusPill').textContent = rec.statusLabel;
+  $('advisorTitle').textContent = `Sugerido: ${rec.recommendedPct}% → ${fmtUsd(rec.suggestedCashLot)} Cash`;
+  $('advisorDesc').textContent = `${rec.reason} (banda ${rec.minPct}%–${rec.maxPct}%)`;
+
+  const applyBtn = $('btnApplyRecommended');
+  applyBtn.textContent = `Aplicar ${rec.recommendedPct}%`;
+  const alreadyMatches =
+    state.pricingMode === 'margin' && Math.round(Number(state.targetMarginPct)) === rec.recommendedPct;
+  applyBtn.style.display = alreadyMatches ? 'none' : 'inline-block';
+
+  // Botones dinámicos Económico / Recomendado / Premium según tipo de pieza
+  const ecoPct = rec.minPct;
+  const idealPct = rec.recommendedPct;
+  const premPct = rec.maxPct;
+
+  const btnEco = $('btnTierEco');
+  const btnIdeal = $('btnTierIdeal');
+  const btnPrem = $('btnTierPrem');
+
+  btnEco.textContent = `Económico (${ecoPct}%)`;
+  btnEco.dataset.margin = String(ecoPct);
+  btnEco.classList.toggle('active', state.pricingMode === 'margin' && Math.round(state.targetMarginPct) === ecoPct);
+
+  btnIdeal.textContent = `Ideal (${idealPct}%)`;
+  btnIdeal.dataset.margin = String(idealPct);
+  btnIdeal.classList.toggle('active', state.pricingMode === 'margin' && Math.round(state.targetMarginPct) === idealPct);
+
+  btnPrem.textContent = `Premium (${premPct}%)`;
+  btnPrem.dataset.margin = String(premPct);
+  btnPrem.classList.toggle('active', state.pricingMode === 'margin' && Math.round(state.targetMarginPct) === premPct);
 }
 
 function renderAll() {
   lastResult = calculateQuote(state);
   const r = lastResult;
 
-  // Top telemetry spread badge
+  // FX chip & spread
   const spreadSign = r.rates.spreadPct >= 0 ? '+' : '';
   $('spreadBadge').textContent = `Brecha: ${spreadSign}${r.rates.spreadPct.toFixed(1)}%`;
+  $('fxChipLabel').textContent = `BCV ${Math.round(r.rates.bcvRate)} • P2P ${Math.round(r.rates.p2pRate)}`;
 
-  // Card Badges
-  $('badgeMatCost').textContent = fmtUsd(r.lot.material);
-  $('badgeMachCost').textContent = fmtUsd(r.lot.machine + r.lot.failureBuffer);
-  $('badgeLaborCost').textContent = fmtUsd(r.lot.labor + r.lot.cad);
-  $('badgeOpexRate').textContent = state.includeOverhead
-    ? `${fmtUsd(r.rates.overheadPerHour)} / h`
-    : 'Desactivado';
-  $('badgeMarkupInfo').textContent =
-    state.pricingMode === 'margin'
-      ? `Margen ${state.targetMarginPct}%`
-      : `Markup ${state.targetMarkup}×`;
+  // Accordion live summaries
+  const pr = getPrinterById(state.printerId);
+  $('amsSummaryPill').textContent = state.amsEnabled ? `+${r.unit.amsWasteGrams.toFixed(1)}g/ud` : 'Inactivo';
+  $('machineSummaryPill').textContent = `${pr.name.replace('Bambu Lab ', '')} • ${state.failureRatePct}%`;
+  $('machineRateBadge').textContent = `${fmtUsd(r.rates.machineHourlyRate)}/h`;
 
-  $('amsWastePreview').textContent = state.amsEnabled
-    ? `+${r.unit.amsWasteGrams.toFixed(1)}g/ud`
-    : 'Inactivo';
+  const extrasTotal = r.lot.extras + r.lot.shipping;
+  $('extrasSummaryPill').textContent = `${fmtUsd(extrasTotal)} • Mín ${fmtUsd(r.minOrderUsd)}`;
 
-  $('machineRateBadge').textContent = `${fmtUsd(r.rates.machineHourlyRate)} / h real`;
-  $('machineBreakdownMini').textContent =
-    `Dep ${fmtUsd(r.rates.depreciationPerHr)} + Luz ${fmtUsd(r.rates.electricityPerHr)} + Desg ${fmtUsd(r.rates.sparePerHr)}`;
+  const prof = WORKSHOP_PROFILES[state.workshopProfile] || WORKSHOP_PROFILES.maker;
+  $('opexSummaryPill').textContent = state.includeOverhead
+    ? `${prof.label.split(' ')[0]} • ${fmtUsd(r.rates.overheadPerHour)}/h`
+    : `${prof.label.split(' ')[0]} • Off`;
 
   $('opexSummaryLine').textContent =
     `OPEX total: ${fmtUsd(r.rates.totalMonthlyOpex)}/mes • Capacidad: ${r.rates.monthlyCapacityHours} h/mes • Absorción: ${fmtUsd(r.rates.overheadPerHour)}/h`;
@@ -317,64 +360,63 @@ function renderAll() {
     $('customDiscountPct').value = r.rates.appliedDiscountPct;
   }
 
-  // Hero Dual Prices
+  // Advisor
+  renderAdvisor(r);
+
+  // Dual Hero Prices
   $('outCashTotal').textContent = fmtUsd(r.lot.cashPrice);
   $('outCashUnit').textContent = r.quantity > 1
     ? `${fmtUsd(r.unit.cashPrice)} / ud (${r.quantity} uds)`
-    : `${fmtUsd(r.unit.cashPrice)} / pieza única`;
+    : `${fmtUsd(r.unit.cashPrice)} / pieza`;
 
   const bcvBox = $('bcvBoxWrap');
   if (state.dualCurrencyEnabled) {
     bcvBox.style.opacity = '1';
     $('outVesTotal').textContent = fmtVes(r.lot.vesPrice);
     $('outBcvUsd').textContent = `${fmtUsd(r.lot.bcvUsdPrice)} USD BCV`;
-    $('outVesUnit').textContent = `${fmtVes(r.unit.vesPrice)} / ud`;
+    $('outVesUnit').textContent = r.quantity > 1 ? `${fmtVes(r.unit.vesPrice)} / ud` : `Tasa ${r.rates.bcvRate.toFixed(2)} Bs`;
     $('outSavingsBadge').style.display = r.rates.cashSavingsPct > 0.2 ? 'inline-block' : 'none';
-    $('outSavingsBadge').textContent = `Ahorras ${r.rates.cashSavingsPct.toFixed(1)}% (${fmtUsd(r.lot.cashSavingsUsd)}) en Divisa`;
+    $('outSavingsBadge').textContent = `Ahorras ${r.rates.cashSavingsPct.toFixed(1)}%`;
   } else {
     bcvBox.style.opacity = '0.5';
     $('outVesTotal').textContent = fmtVes(r.lot.cashPrice * r.rates.bcvRate);
-    $('outBcvUsd').textContent = `${fmtUsd(r.lot.cashPrice)} USD Base`;
-    $('outVesUnit').textContent = 'Modo Dual desactivado';
+    $('outBcvUsd').textContent = `${fmtUsd(r.lot.cashPrice)} Base`;
+    $('outVesUnit').textContent = 'Modo Dual Off';
     $('outSavingsBadge').style.display = 'none';
   }
 
-  // Min order banner
   const minAlert = $('minOrderAlert');
   if (r.isMinApplied) {
     minAlert.style.display = 'block';
-    minAlert.textContent = `⚠️ Pedido ajustado al mínimo operativo configurado (${fmtUsd(r.minOrderUsd)} USD)`;
+    minAlert.textContent = `⚠️ Ajustado a pedido mínimo operativo (${fmtUsd(r.minOrderUsd)} USD)`;
   } else {
     minAlert.style.display = 'none';
   }
 
-  // 4-KPI Strip
+  // 3-KPI Strip
   $('kpiBaseCost').textContent = fmtUsd(r.lot.totalBaseCost);
-  $('kpiBaseUnit').textContent = `${fmtUsd(r.lot.totalBaseCost / r.quantity)} / ud`;
+  $('kpiSpools').textContent = `${r.lot.spoolsRequired.toFixed(2)} rollos`;
 
   const profitEl = $('kpiNetProfit');
   profitEl.textContent = fmtUsd(r.lot.netProfit);
   profitEl.className = 'kpi-val tnum ' + (r.lot.netProfit < 0 ? 'danger' : r.rates.realMarginPct < 20 ? 'warning' : 'positive');
   $('kpiRealMargin').textContent = `${r.rates.realMarginPct.toFixed(1)}% margen`;
 
-  $('kpiProfitPerHr').textContent = `${fmtUsd(r.rates.profitPerMachineHour)}/h`;
-  $('kpiMarkup').textContent = `${r.rates.effectiveMarkup.toFixed(2)}× markup`;
-
   const totalMins = Math.round(r.lot.totalPrintHours * 60);
+  $('kpiProfitPerHr').textContent = `${fmtUsd(r.rates.profitPerMachineHour)}/h`;
   $('kpiPrintTime').textContent = `${Math.floor(totalMins / 60)}h ${totalMins % 60}m`;
-  $('kpiSpools').textContent = `${r.lot.spoolsRequired.toFixed(2)} bobinas`;
 
   // Donut & 6-Pillar Ledger
-  $('ledgerTotalLabel').textContent = `${fmtUsd(r.lot.cashPrice)} Cash`;
+  $('ledgerTotalLabel').textContent = `${fmtUsd(r.lot.cashPrice)}`;
   $('donutMarginVal').textContent = `${r.rates.realMarginPct.toFixed(0)}%`;
 
   const segments = [
-    { label: 'Material + Purga AMS', value: r.lot.material, color: '#C8D0DC' },
-    { label: 'Máquina (Dep + Luz + Desg)', value: r.lot.machine, color: '#60A5FA' },
+    { label: 'Material + AMS', value: r.lot.material, color: '#C8D0DC' },
+    { label: 'Máquina (Dep+Luz+Desg)', value: r.lot.machine, color: '#60A5FA' },
     { label: `Riesgo Fallos (${state.failureRatePct}%)`, value: r.lot.failureBuffer, color: '#F87171' },
     { label: 'Mano de Obra + CAD', value: r.lot.labor + r.lot.cad, color: '#A78BFA' },
     { label: 'Fijos Taller (OPEX)', value: r.lot.overhead, color: '#64748B' },
-    { label: 'Herrajes / Empaque / Envío', value: r.lot.extras + r.lot.shipping, color: '#38BDF8' },
+    { label: 'Herrajes / Envío', value: r.lot.extras + r.lot.shipping, color: '#38BDF8' },
     { label: 'Comisión Canal', value: r.lot.platformFee, color: '#FB923C' },
     { label: 'Utilidad Neta', value: Math.max(0, r.lot.netProfit), color: '#F59E0B' }
   ];
@@ -383,9 +425,9 @@ function renderAll() {
   renderDonutChart(segments, denom);
 
   $('costLedger').innerHTML = segments
-    .filter((s) => s.value > 0 || s.label === 'Utilidad Neta' || s.label === 'Material + Purga AMS')
+    .filter((s) => s.value > 0 || s.label === 'Utilidad Neta' || s.label === 'Material + AMS')
     .map((s) => {
-      const pct = ((s.value / denom) * 100).toFixed(1);
+      const pct = ((s.value / denom) * 100).toFixed(0);
       return `
         <div class="ledger-row">
           <span class="ledger-name"><span class="swatch" style="background:${s.color};"></span>${escapeHtml(s.label)}</span>
@@ -407,21 +449,20 @@ function renderAll() {
     </tr>
   `).join('');
 
-  // Reverse Target Solver update if populated
   updateSolver();
 
   // Mobile Dock
-  $('dockCash').textContent = fmtUsd(r.lot.cashPrice);
+  $('dockCash').textContent = `${fmtUsd(r.lot.cashPrice)} Cash`;
   $('dockVes').textContent = state.dualCurrencyEnabled
     ? `BCV: ${fmtVes(r.lot.vesPrice)}`
     : `Base: ${fmtVes(r.lot.cashPrice * r.rates.bcvRate)}`;
 
-  // Syntra Supply Replenishment Banner
+  // Syntra Supply Banner
   const fil = getFilamentById(state.filamentId);
   const rollos = Math.max(1, Math.ceil(r.lot.spoolsRequired));
-  $('supplyTitle').textContent = `Material requerido: ${r.lot.totalGrams.toFixed(0)}g (${r.lot.spoolsRequired.toFixed(2)} bobinas de ${fil.shortName})`;
-  $('supplyDesc').textContent = `En Syntra Supply Lechería: ${fmtUsd(fil.priceCash)} Cash / ${fmtUsd(fil.priceBcv)} BCV. Retiro hoy mismo.`;
-  const supplyMsg = `¡Hola Syntra! Estoy cotizando "${state.partName}" (${r.quantity} uds) y necesito ${rollos} unidad(es) de ${fil.name} en Lechería.`;
+  $('supplyTitle').textContent = `Material: ${r.lot.totalGrams.toFixed(0)}g (${r.lot.spoolsRequired.toFixed(2)} bobinas ${fil.shortName})`;
+  $('supplyDesc').textContent = `En Syntra Supply Lechería: ${fmtUsd(fil.priceCash)} Cash / ${fmtUsd(fil.priceBcv)} BCV.`;
+  const supplyMsg = `¡Hola Syntra! Necesito ${rollos} bobina(s) de ${fil.name} en Lechería para "${state.partName}".`;
   $('supplyWaLink').href = `https://wa.me/${SYNTRA_CONTACT.whatsapp}?text=${encodeURIComponent(supplyMsg)}`;
 
   saveState();
@@ -436,18 +477,14 @@ function updateSolver() {
     return;
   }
   const evalRes = evaluateTargetPrice(lastResult, Number(rawOffer));
-  const labelMap = {
-    profitable: 'RENTABLE',
-    tight: 'AJUSTADO',
-    loss: 'PÉRDIDA'
-  };
+  const labelMap = { profitable: 'RENTABLE', tight: 'AJUSTADO', loss: 'PÉRDIDA' };
   $('solverProfitText').textContent = `${fmtUsd(evalRes.netProfit)} (${evalRes.realMarginPct.toFixed(1)}% • ${fmtUsd(evalRes.profitPerHour)}/h)`;
   $('solverStatusBadge').textContent = labelMap[evalRes.status];
   $('solverStatusBadge').className = `solver-badge ${evalRes.status}`;
 }
 
 /* ==========================================================================
-   TASAS EN VIVO BCV Y BINANCE P2P (ve.dolarapi.com + CACHE 15 MIN)
+   TASAS EN VIVO BCV Y BINANCE P2P
    ========================================================================== */
 async function syncLiveRates(forceRefresh = false) {
   const statusEl = $('rateStatusText');
@@ -468,7 +505,7 @@ async function syncLiveRates(forceRefresh = false) {
       }
     }
   } catch {
-    // Continuar con fetch
+    // Continuar
   }
 
   statusEl.textContent = 'Sincronizando...';
@@ -525,7 +562,7 @@ async function syncLiveRates(forceRefresh = false) {
 }
 
 /* ==========================================================================
-   PROYECTO MULTI-PIEZA (CARRITO) & HISTORIAL
+   PROYECTO MULTI-PIEZA & HISTORIAL
    ========================================================================== */
 function renderCart() {
   $('headerCartCount').textContent = String(projectCart.length);
@@ -538,9 +575,7 @@ function renderCart() {
   }
 
   section.style.display = 'block';
-  let sumCash = 0;
-  let sumBcvUsd = 0;
-  let sumVes = 0;
+  let sumCash = 0, sumBcvUsd = 0, sumVes = 0;
 
   $('cartItemsList').innerHTML = projectCart.map((item, idx) => {
     sumCash += item.totalCash;
@@ -550,9 +585,9 @@ function renderCart() {
       <div class="cart-item-row">
         <div>
           <div class="cart-item-title">${escapeHtml(item.partName)} (&times;${item.quantity})</div>
-          <div class="cart-item-meta">${escapeHtml(item.materialName)} &bull; ${item.totalGrams.toFixed(0)}g &bull; ${fmtUsd(item.totalCash)} Cash / ${fmtVes(item.totalVes)}</div>
+          <div class="cart-item-meta">${escapeHtml(item.materialName)} &bull; ${item.totalGrams.toFixed(0)}g &bull; ${fmtUsd(item.totalCash)} / ${fmtVes(item.totalVes)}</div>
         </div>
-        <button type="button" class="icon-btn" data-remove-cart="${idx}" title="Eliminar pieza">✕</button>
+        <button type="button" class="icon-btn" data-remove-cart="${idx}">✕</button>
       </div>
     `;
   }).join('');
@@ -584,9 +619,10 @@ function addCurrentPieceToCart() {
 
 function renderHistory() {
   $('historyCount').textContent = String(quoteHistory.length);
+  $('settingsHistoryCount').textContent = String(quoteHistory.length);
   const container = $('historyListContainer');
   if (quoteHistory.length === 0) {
-    container.innerHTML = '<p style="color:var(--titanium-grey); font-size:13px;">Aún no has guardado cotizaciones en el historial.</p>';
+    container.innerHTML = '<p style="color:var(--titanium-grey); font-size:13px;">Aún no has guardado cotizaciones.</p>';
     return;
   }
 
@@ -622,7 +658,7 @@ function saveCurrentToHistory() {
 }
 
 /* ==========================================================================
-   GENERADOR DE COTIZACIÓN WHATSAPP & PDF EJECUTIVO
+   WHATSAPP & PDF EJECUTIVO
    ========================================================================== */
 function buildWhatsAppText() {
   const client = $('clientNameInput').value.trim();
@@ -631,16 +667,13 @@ function buildWhatsAppText() {
   const greeting = client ? `Hola *${client}*,` : '¡Hola!';
 
   if (waMode === 'cart' && projectCart.length > 0) {
-    let totalCash = 0;
-    let totalBcvUsd = 0;
-    let totalVes = 0;
+    let totalCash = 0, totalBcvUsd = 0, totalVes = 0;
     const lines = projectCart.map((item, i) => {
       totalCash += item.totalCash;
       totalBcvUsd += item.totalBcvUsd;
       totalVes += item.totalVes;
       return `${i + 1}. *${item.partName}* (${item.quantity} ud${item.quantity > 1 ? 's' : ''} • ${item.materialName}): *${fmtUsd(item.totalCash)}*`;
     });
-
     const savings = Math.max(0, totalBcvUsd - totalCash);
     return [
       `${greeting} te comparto el presupuesto de manufactura 3D de *${workshop}*:`,
@@ -737,9 +770,9 @@ function buildPrintableQuote(mode = 'single') {
   const internalAddendum = state.printShowInternalCosts
     ? `
       <div style="margin-top:16px; padding:10px 12px; border:1px dashed #6B7280; border-radius:6px; font-size:11.5px; background:#F9FAFB;">
-        <strong>Uso Interno Taller (Auditoría de Costos):</strong>
+        <strong>Uso Interno Taller:</strong>
         Costo Base Real: <strong>${fmtUsd(sumCost)}</strong> &bull;
-        Utilidad Neta Estimada: <strong>${fmtUsd(sumProfit)}</strong> &bull;
+        Utilidad Neta: <strong>${fmtUsd(sumProfit)}</strong> &bull;
         Margen Real: <strong>${sumCash > 0 ? ((sumProfit / sumCash) * 100).toFixed(1) : '0.0'}%</strong>
       </div>
     `
@@ -816,7 +849,6 @@ async function handleModelFile(file) {
     const infillPct = num($('stlInfill').value, 20);
     const res = await analyzeModelFile(file, { density: fil.density, infillPct });
 
-    // Nombre limpio sin extensión
     const cleanName = file.name.replace(/\.(gcode|gco|g|3mf|stl)$/i, '').replace(/[_-]+/g, ' ');
     if (cleanName) {
       state.partName = cleanName;
@@ -839,10 +871,9 @@ async function handleModelFile(file) {
       state.amsSwaps = res.toolChanges;
       $('amsEnabled').checked = true;
       $('amsSwaps').value = res.toolChanges;
-      $('amsBody').classList.remove('collapsed');
+      $('accAms').classList.add('open');
     }
 
-    // Auto-detección de familia de material si viene en metadata
     if (res.materialType) {
       const matUpper = res.materialType.toUpperCase();
       if (matUpper.includes('PETG-CF') || matUpper.includes('PLA-CF')) state.filamentId = 'cf_pro';
@@ -853,14 +884,13 @@ async function handleModelFile(file) {
       else if (matUpper.includes('PLA+')) state.filamentId = 'pla_plus';
       else if (matUpper.includes('PLA')) state.filamentId = 'pla_basic';
       applyFilamentPreset(state.filamentId);
-      $('filamentPreset').value = state.filamentId;
     }
 
     const extraInfo = res.isEstimate
-      ? `Volumen: ${res.volumeCm3} cm³ (${res.bboxMm.x}×${res.bboxMm.y}×${res.bboxMm.z} mm) • Estimación ${infillPct}% relleno`
-      : `Laminador: ${res.slicer}${res.layers ? ` • ${res.layers} capas` : ''}${res.toolChanges ? ` • ${res.toolChanges} cambios AMS` : ''}`;
+      ? `Volumen ${res.volumeCm3} cm³ (${infillPct}% infill)`
+      : `${res.slicer}${res.layers ? ` • ${res.layers} capas` : ''}`;
 
-    banner.textContent = `✓ ${res.format}: ${state.modelGrams}g • ${state.hours}h ${state.minutes}m cargados (${extraInfo})`;
+    banner.textContent = `✓ ${res.format}: ${state.modelGrams}g • ${state.hours}h ${state.minutes}m (${extraInfo})`;
     renderAll();
   } catch (err) {
     banner.classList.add('error');
@@ -871,6 +901,19 @@ async function handleModelFile(file) {
 /* ==========================================================================
    HELPERS DE PRESETS Y EVENTOS
    ========================================================================== */
+function applyPieceType(pieceTypeId) {
+  const pt = getPieceTypeById(pieceTypeId);
+  state.pieceTypeId = pt.id;
+  state.failureRatePct = pt.failureDefault;
+  state.setupMinutes = pt.setupMinutes;
+  state.postProcessMinutes = pt.postProcessMinutes;
+  const rec = recommendMargin(state);
+  state.pricingMode = 'margin';
+  state.targetMarginPct = rec.recommendedPct;
+  syncDomFromState();
+  renderAll();
+}
+
 function applyFilamentPreset(id) {
   const fil = getFilamentById(id);
   state.filamentId = fil.id;
@@ -899,6 +942,7 @@ function applyWorkshopProfile(profileKey) {
   if (!prof) return;
   state.workshopProfile = prof.id;
   state.includeOverhead = prof.includeOverhead;
+  state.opexRecoveryMode = prof.opexRecoveryMode || 'recovery';
   state.rentCost = prof.rentCost;
   state.payrollCost = prof.payrollCost;
   state.adsCost = prof.adsCost;
@@ -921,12 +965,11 @@ function addTimeMinutes(delta) {
 }
 
 function bindEvents() {
-  // Numeric inputs
   for (const key of NUMERIC_INPUT_KEYS) {
     const el = $(key);
     if (!el) continue;
     el.addEventListener('input', () => {
-      if (el.value === '') return; // permitir edición fluida sin sobreescribir vacío
+      if (el.value === '') return;
       let val = Number(el.value);
       if (!Number.isFinite(val)) return;
       if (key === 'minutes' && val >= 60) {
@@ -956,6 +999,54 @@ function bindEvents() {
     saveState();
   });
 
+  // Piece type tiles
+  $('pieceTypeGrid').addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-piece-type]');
+    if (!tile) return;
+    applyPieceType(tile.dataset.pieceType);
+  });
+
+  // Apply recommended margin 1-tap
+  $('btnApplyRecommended').addEventListener('click', () => {
+    if (!lastRecommendation) return;
+    state.pricingMode = 'margin';
+    state.targetMarginPct = lastRecommendation.recommendedPct;
+    syncDomFromState();
+    renderAll();
+  });
+
+  // Toggle margin / markup mode
+  $('btnTogglePricingMode').addEventListener('click', () => {
+    state.pricingMode = state.pricingMode === 'margin' ? 'markup' : 'margin';
+    syncDomFromState();
+    renderAll();
+  });
+
+  // Quick tier buttons (Económico / Ideal / Premium)
+  document.querySelectorAll('.margin-tier-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = Number(btn.dataset.margin);
+      if (!Number.isFinite(m)) return;
+      state.pricingMode = 'margin';
+      state.targetMarginPct = m;
+      $('targetMarginPct').value = m;
+      $('marginSlider').value = m;
+      renderAll();
+    });
+  });
+
+  // Accordions
+  document.querySelectorAll('[data-acc]').forEach((hdr) => {
+    hdr.addEventListener('click', () => {
+      $(hdr.dataset.acc).classList.toggle('open');
+    });
+  });
+
+  // Mobile FX Drawer toggle
+  $('btnToggleFxDrawer').addEventListener('click', () => {
+    $('fxBarDrawer').classList.toggle('open');
+  });
+
   // BCV & P2P rates
   $('calc-bcv').addEventListener('input', (e) => {
     const v = Number(e.target.value);
@@ -974,6 +1065,7 @@ function bindEvents() {
     }
   });
   $('btnRefreshRates').addEventListener('click', () => syncLiveRates(true));
+  $('btnSettingsSyncFx').addEventListener('click', () => syncLiveRates(true));
   $('dualCurrencyEnabled').addEventListener('change', (e) => {
     state.dualCurrencyEnabled = e.target.checked;
     renderAll();
@@ -995,23 +1087,14 @@ function bindEvents() {
   });
   $('amsEnabled').addEventListener('change', (e) => {
     state.amsEnabled = e.target.checked;
-    if (state.amsEnabled) $('amsBody').classList.remove('collapsed');
     renderAll();
-  });
-  $('amsHeaderToggle').addEventListener('click', () => {
-    $('amsBody').classList.toggle('collapsed');
-  });
-  $('printerSpecsToggle').addEventListener('click', () => {
-    $('printerSpecsBody').classList.toggle('collapsed');
-  });
-  $('opexHeaderToggle').addEventListener('click', () => {
-    $('opexBody').classList.toggle('collapsed');
-  });
-  $('batchMatrixToggle').addEventListener('click', () => {
-    $('batchMatrixBody').classList.toggle('collapsed');
   });
   $('includeOverhead').addEventListener('change', (e) => {
     state.includeOverhead = e.target.checked;
+    renderAll();
+  });
+  $('opexRecoveryMode').addEventListener('change', (e) => {
+    state.opexRecoveryMode = e.target.value === 'markup' ? 'markup' : 'recovery';
     renderAll();
   });
   $('autoVolumeDiscount').addEventListener('change', (e) => {
@@ -1029,18 +1112,10 @@ function bindEvents() {
     btn.addEventListener('click', () => applyWorkshopProfile(btn.dataset.profile));
   });
 
-  // Pricing mode & sliders
-  document.querySelectorAll('[data-pricing-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.pricingMode = btn.dataset.pricingMode;
-      syncDomFromState();
-      renderAll();
-    });
-  });
+  // Sliders
   $('marginSlider').addEventListener('input', (e) => {
     state.targetMarginPct = Number(e.target.value);
     $('targetMarginPct').value = state.targetMarginPct;
-    syncDomHighlightStates();
     renderAll();
   });
   $('markupSlider').addEventListener('input', (e) => {
@@ -1062,6 +1137,14 @@ function bindEvents() {
   document.querySelectorAll('[data-add-min]').forEach((btn) => {
     btn.addEventListener('click', () => addTimeMinutes(Number(btn.dataset.addMin) || 0));
   });
+  document.querySelectorAll('[data-set-qty]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.quantity = Number(btn.dataset.setQty) || 1;
+      $('quantity').value = state.quantity;
+      syncDomHighlightStates();
+      renderAll();
+    });
+  });
   document.querySelectorAll('.failure-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.failureRatePct = Number(btn.dataset.failure);
@@ -1078,29 +1161,23 @@ function bindEvents() {
       renderAll();
     });
   });
-  document.querySelectorAll('.margin-preset').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.pricingMode = 'margin';
-      state.targetMarginPct = Number(btn.dataset.margin);
-      syncDomFromState();
-      renderAll();
-    });
-  });
 
-  // Batch matrix click to apply qty
+  // Batch matrix click
   $('batchMatrixRows').addEventListener('click', (e) => {
     const tr = e.target.closest('[data-apply-qty]');
     if (!tr) return;
     state.quantity = Number(tr.dataset.applyQty) || 1;
     $('quantity').value = state.quantity;
+    syncDomHighlightStates();
     renderAll();
   });
 
   // Target solver
   $('targetOfferInput').addEventListener('input', updateSolver);
 
-  // Dropzone events
+  // Dropzone events (supports dropping anywhere on coreDropCard or clicking fileBar)
   const dz = $('dropzone');
+  const coreCard = $('coreDropCard');
   const fileInput = $('modelFileInput');
   dz.addEventListener('click', () => fileInput.click());
   $('btnSelectFile').addEventListener('click', (e) => {
@@ -1111,18 +1188,18 @@ function bindEvents() {
     if (e.target.files?.[0]) handleModelFile(e.target.files[0]);
     e.target.value = '';
   });
-  dz.addEventListener('dragover', (e) => {
+  coreCard.addEventListener('dragover', (e) => {
     e.preventDefault();
-    dz.classList.add('drag-over');
+    coreCard.classList.add('drag-over');
   });
-  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
-  dz.addEventListener('drop', (e) => {
+  coreCard.addEventListener('dragleave', () => coreCard.classList.remove('drag-over'));
+  coreCard.addEventListener('drop', (e) => {
     e.preventDefault();
-    dz.classList.remove('drag-over');
+    coreCard.classList.remove('drag-over');
     if (e.dataTransfer?.files?.[0]) handleModelFile(e.dataTransfer.files[0]);
   });
 
-  // Action buttons
+  // Primary Action Buttons
   $('btnAddToCart').addEventListener('click', addCurrentPieceToCart);
   $('btnOpenWaModal').addEventListener('click', () => openWaModal('single'));
   $('btnPrintPdf').addEventListener('click', () => buildPrintableQuote('single'));
@@ -1145,7 +1222,7 @@ function bindEvents() {
     renderAll();
   });
 
-  // Cart actions
+  // Cart
   $('btnScrollCart').addEventListener('click', () => {
     const target = projectCart.length > 0 ? $('projectCartSection') : $('dashboardAnchor');
     target.scrollIntoView({ behavior: 'smooth' });
@@ -1200,11 +1277,17 @@ function bindEvents() {
     }
   });
 
-  // History modal
-  $('btnOpenHistory').addEventListener('click', () => {
+  // History & Settings triggers
+  const openHistoryFn = () => {
     renderHistory();
+    $('settingsModal').classList.remove('open');
     $('historyModal').classList.add('open');
-  });
+  };
+  $('btnOpenHistory').addEventListener('click', openHistoryFn);
+  $('btnSettingsOpenHistory').addEventListener('click', openHistoryFn);
+  $('btnOpenSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
+  $('btnHeaderSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
+
   $('historyListContainer').addEventListener('click', (e) => {
     const loadBtn = e.target.closest('[data-load-history]');
     const delBtn = e.target.closest('[data-del-history]');
@@ -1223,8 +1306,6 @@ function bindEvents() {
     }
   });
 
-  // Settings modal & JSON export/import
-  $('btnOpenSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
   $('workshopWaInput').addEventListener('input', (e) => {
     state.workshopWa = e.target.value;
     saveState();
@@ -1264,20 +1345,8 @@ function bindEvents() {
   });
 }
 
-function syncDomHighlightStates() {
-  document.querySelectorAll('.failure-chip').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.failure) === Number(state.failureRatePct));
-  });
-  document.querySelectorAll('.fee-chip').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.fee) === Number(state.platformFeePct));
-  });
-  document.querySelectorAll('.margin-preset').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.margin) === Number(state.targetMarginPct));
-  });
-}
-
 // BOOTSTRAP
-populateSelects();
+populateUiTemplates();
 syncDomFromState();
 bindEvents();
 renderCart();
